@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planning Book — Gestion des Plannings en Rotation</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #1e40af;
+      --primary-2: #2563eb;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --night: #3730a3;
+      --night-bg: #e0e7ff;
+      --rest: #475569;
+      --rest-bg: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #dbeafe 0%, var(--bg) 45%, #e2e8f0 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 64px;
+    }
+
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes panelSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.32); }
+      50% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+    }
+
+    .anim-page { animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-panel { animation: panelSlide 0.26s ease-out both; }
+
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 13px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-dot { width: 12px; height: 12px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 12px #38bdf8; }
+    .brand h1 { font-size: 1.05rem; font-weight: 700; }
+    .brand small { font-size: 0.74rem; color: #cbd5e1; display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .net-badge {
+      font-size: 0.74rem; font-weight: 700; padding: 5px 10px;
+      border-radius: 999px; background: rgba(34, 197, 94, 0.2); color: #86efac;
+    }
+    .net-badge.offline { background: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+
+    .container { max-width: 1220px; margin: 22px auto; padding: 0 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08); }
+
+    .card-title {
+      font-size: 1.02rem; font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    .hero-box {
+      max-width: 700px;
+      margin: 48px auto 16px;
+      text-align: center;
+      padding: 38px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+    }
+    .hero-box h2 { font-size: 1.55rem; font-weight: 800; margin-bottom: 10px; }
+    .hero-box p { color: var(--muted); font-size: 0.94rem; margin-bottom: 24px; }
+
+    .btn-hero {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff; padding: 15px 30px; font-size: 1rem; border-radius: 999px;
+      animation: pulseRing 2.4s infinite;
+    }
+
+    .role-chooser {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+      text-align: left;
+    }
+    .role-btn {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+    .role-btn:hover { border-color: var(--primary-2); background: #eff6ff; transform: translateY(-2px); }
+    .role-btn.selected { border-color: var(--primary); background: #dbeafe; }
+    .role-btn strong { font-size: 0.95rem; color: var(--text); }
+    .role-btn span { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+
+    .auth-box { max-width: 540px; margin: 16px auto 0; text-align: left; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 0.9rem; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    button {
+      padding: 9px 14px; border: none; border-radius: 9px; font-size: 0.87rem;
+      font-weight: 600; cursor: pointer; transition: transform 0.14s ease, filter 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    button:active { transform: scale(0.98); }
+    button:hover { filter: brightness(0.96); }
+
+    .btn-primary { background: var(--primary-2); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn { background: #e2e8f0; color: var(--text); padding: 8px 14px; border-radius: 999px; font-size: 0.83rem; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+    .pill-ok { background: var(--success-bg); color: var(--success); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-bad { background: var(--danger-bg); color: var(--danger); }
+
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; background: #fff; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--muted); }
+
+    .shift-box {
+      padding: 7px 6px; border-radius: 8px; text-align: center;
+      font-size: 0.74rem; font-weight: 700; border: 1px solid transparent;
+    }
+    .s-work-1 { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+    .s-work-2 { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+    .s-work-3 { background: var(--night-bg); color: var(--night); border-color: #a5b4fc; }
+    .s-repos { background: var(--rest-bg); color: var(--rest); border-color: #cbd5e1; }
+    .s-conge { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
+    .s-maladie { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .s-absence { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+
+    .cycle-row {
+      display: flex; align-items: center; gap: 8px; background: var(--surface-alt);
+      border: 1px solid var(--border); padding: 8px 10px; border-radius: 9px; margin-bottom: 6px; flex-wrap: wrap;
+    }
+
+    .ai-box {
+      background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+      border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+
+    .one-hand-dock {
+      position: sticky; bottom: 12px; z-index: 30;
+      background: #fff; border: 2px solid var(--primary-2); border-radius: 16px;
+      padding: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18); margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
+      padding: 12px 16px; border-radius: 10px; font-size: 0.86rem; z-index: 100;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25); max-width: 360px; display: none;
+    }
+
+    @media print {
+      header, .tabs, .no-print, .one-hand-dock, .toast { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-dot"></div>
+    <div>
+      <h1>Planning Book</h1>
+      <small id="headerSubtitle">Plannings en rotation & gestion d'équipes</small>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="netBadge" class="net-badge">● Base Firebase connectée</span>
+    <button id="btnHome" class="btn-sm btn-outline" style="display:none" onclick="window.goHome()">Accueil</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- ÉCRAN D'ACCUEIL UNIQUE -->
+  <div id="homeView" class="anim-page">
+    <div class="hero-box">
+      <h2>Organisation intelligente des plannings en rotation</h2>
+      <p>Chaque département définit son propre rythme de rotation. Suivi temps réel des équipes, présences et absences validées.</p>
+      <button id="btnConsultProgramme" class="btn-hero" onclick="window.revealRoleChooser()">Consulter un programme</button>
+
+      <div id="roleChooser" class="role-chooser anim-panel" style="display:none">
+        <button class="role-btn" id="pickRH" onclick="window.selectRoleForm('RH')">
+          <strong>🛡️ RH</strong>
+          <span>Tous les programmes, modifications & création départements</span>
+        </button>
+        <button class="role-btn" id="pickResp" onclick="window.selectRoleForm('RESPONSABLE')">
+          <strong>🧭 Responsable département</strong>
+          <span>Rythme, équipes, personnel & assistant IA</span>
+        </button>
+        <button class="role-btn" id="pickPers" onclick="window.selectRoleForm('PERSONNEL')">
+          <strong>👤 Personnel</strong>
+          <span>Programme du département & signalements</span>
+        </button>
+      </div>
+
+      <!-- Connexion RH -->
+      <div id="formRH" class="card auth-box anim-panel" style="display:none">
+        <div class="card-title">Connexion RH</div>
+        <label>Code d'accès RH</label>
+        <input id="rhCodeInput" type="password" placeholder="Entrez le code d'accès RH (ex: RH2026)" style="margin-bottom:12px" />
+        <button class="btn-primary" style="width:100%" onclick="window.submitLoginRH()">Accéder à l'espace RH</button>
+      </div>
+
+      <!-- Connexion Responsable Département -->
+      <div id="formRESPONSABLE" class="card auth-box anim-panel" style="display:none">
+        <div class="card-title">Connexion Responsable Département</div>
+        <div class="grid-2" style="margin-bottom:12px">
+          <div>
+            <label>Nom de votre département</label>
+            <input id="respDeptInput" placeholder="Ex : Production" />
+          </div>
+          <div>
+            <label>Votre code d'accès</label>
+            <input id="respCodeInput" type="password" placeholder="Code généré à la création" />
+          </div>
+        </div>
+        <button class="btn-success" style="width:100%" onclick="window.submitLoginResp()">Ouvrir mon département</button>
+      </div>
+
+      <!-- Connexion Personnel -->
+      <div id="formPERSONNEL" class="card auth-box anim-panel" style="display:none">
+        <div class="card-title">Accès Personnel</div>
+        <label>Nom de votre département</label>
+        <input id="persDeptInput" placeholder="Ex : Production" style="margin-bottom:12px" />
+        <button class="btn-primary" style="width:100%" onclick="window.submitOpenPersonnel()">Valider et voir le programme</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESPACE RH -->
+  <div id="rhView" class="anim-page" style="display:none">
+    <div class="card">
+      <div class="card-title">
+        <span>🛡️ Espace RH — Gestion Globale des Départements</span>
+        <button class="btn-sm btn-outline no-print" onclick="window.print()">📄 Exporter PDF</button>
+      </div>
+
+      <!-- Ajout rapide département -->
+      <div class="card no-print" style="background:var(--surface-alt);margin-bottom:14px">
+        <label>Ajouter un département (écrivez le nom et validez)</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input id="rhNewDeptName" placeholder="Nom du département..." style="flex:1;min-width:220px" />
+          <button class="btn-success" onclick="window.handleRHAddDept()">+ Ajouter</button>
+        </div>
+      </div>
+
+      <!-- Recherche & filtres -->
+      <div class="grid-3 no-print" style="margin-bottom:14px">
+        <div>
+          <label>Rechercher (nom, matricule, département, équipe)</label>
+          <input id="rhSearchInput" placeholder="Filtrer la recherche..." oninput="window.renderRHView()" />
+        </div>
+        <div>
+          <label>Filtrer par département</label>
+          <select id="rhDeptFilter" onchange="window.renderRHView()">
+            <option value="ALL">Tous les départements</option>
+          </select>
+        </div>
+        <div>
+          <label>Période affichée</label>
+          <div style="display:flex;gap:8px">
+            <input id="rhStartDate" type="date" onchange="window.renderRHView()" />
+            <select id="rhDaysCount" style="width:110px" onchange="window.renderRHView()">
+              <option value="7">7j</option>
+              <option value="14" selected>14j</option>
+              <option value="30">30j</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="rhDepartmentsContainer"></div>
+    </div>
+  </div>
+
+  <!-- ESPACE RESPONSABLE DEPARTEMENT -->
+  <div id="respView" class="anim-page" style="display:none">
+    <div class="card">
+      <div class="card-title">
+        <div>
+          <span id="respDeptTitle">Département</span>
+          <span id="respPendingBadge" class="pill pill-warn" style="display:none">0 demande</span>
+        </div>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sm btn-outline" onclick="window.print()">📄 Exporter PDF</button>
+        </div>
+      </div>
+
+      <div class="tabs no-print">
+        <button class="tab-btn active" onclick="window.switchRespTab('tabPlanning', this)">📅 Programme & IA</button>
+        <button class="tab-btn" onclick="window.switchRespTab('tabRythme', this)">🔄 Définir le Rythme & Équipes</button>
+        <button class="tab-btn" onclick="window.switchRespTab('tabPersonnel', this)">👥 Personnel</button>
+        <button class="tab-btn" onclick="window.switchRespTab('tabSignalements', this)">🔔 Signalements & Audit</button>
+      </div>
+
+      <!-- Onglet Programme & IA -->
+      <div id="tabPlanning" class="anim-panel">
+        <div class="ai-box no-print">
+          <label style="color:var(--primary)">✨ Assistant en langage naturel (ex: "Moussa en congé du 10 au 12" ou "Kossi maladie demain")</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <input id="nlPromptInput" placeholder="Donnez votre consigne en français..." style="flex:1;min-width:220px" />
+            <button class="btn-primary" onclick="window.runNaturalLanguageAssistant()">Analyser & Préparer</button>
+          </div>
+          <div id="nlFeedback" style="font-size:0.82rem;color:var(--primary);margin-top:8px;font-weight:600"></div>
+        </div>
+
+        <div class="grid-3 no-print" style="margin-bottom:12px">
+          <div>
+            <label>Date de début</label>
+            <input id="respStartDate" type="date" onchange="window.renderRespPlanning()" />
+          </div>
+          <div>
+            <label>Horizon</label>
+            <select id="respDaysCount" onchange="window.renderRespPlanning()">
+              <option value="7">7 jours</option>
+              <option value="14" selected>14 jours</option>
+              <option value="30">30 jours</option>
+            </select>
+          </div>
+          <div>
+            <label>Rechercher dans le département</label>
+            <input id="respSearchEmp" placeholder="Nom, matricule ou équipe..." oninput="window.renderRespPlanning()" />
+          </div>
+        </div>
+
+        <div class="card no-print" style="background:var(--surface-alt);margin-bottom:14px">
+          <div class="card-title" style="font-size:0.92rem">⚡ Enregistrer Congé / Maladie / Absence + Remplaçants suggérés</div>
+          <div class="grid-3">
+            <div>
+              <label>Membre du personnel</label>
+              <select id="respExcEmp" onchange="window.updateReplacementSuggestions()"></select>
+            </div>
+            <div>
+              <label>Date début</label>
+              <input id="respExcStart" type="date" onchange="window.updateReplacementSuggestions()" />
+            </div>
+            <div>
+              <label>Date fin</label>
+              <input id="respExcEnd" type="date" onchange="window.updateReplacementSuggestions()" />
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top:10px">
+            <div>
+              <label>Catégorie</label>
+              <select id="respExcCat">
+                <option value="CONGE">Congé</option>
+                <option value="MALADIE">Maladie</option>
+                <option value="ABSENCE">Absence</option>
+              </select>
+            </div>
+            <div>
+              <label>Motif / Note</label>
+              <input id="respExcMotif" placeholder="Note ou remplaçant prévu..." />
+            </div>
+            <div style="display:flex;align-items:flex-end">
+              <button class="btn-success" style="width:100%" onclick="window.handleRespSaveException()">Valider sur le programme</button>
+            </div>
+          </div>
+
+          <div id="respSuggestionsBox" style="margin-top:12px;display:none">
+            <label>💡 Proposition intelligente de remplaçants disponibles</label>
+            <div id="respSuggestionsList" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div>
+          </div>
+        </div>
+
+        <div id="noCycleNotice" class="card" style="background:#fefce8;border-color:#fde047;display:none">
+          <b>⚠️ Aucun rythme défini pour ce département :</b> allez dans l'onglet <b>« Définir le Rythme & Équipes »</b> pour créer la séquence de rotation de ce département.
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="respMatrixHead"></thead>
+            <tbody id="respMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Onglet Définir le Rythme & Équipes (100% libre par département) -->
+      <div id="tabRythme" class="anim-panel" style="display:none">
+        <div class="grid-2">
+          <div>
+            <div class="card-title">🔄 Séquence du rythme du département</div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px">
+              Construisez librement chaque jour du cycle de votre département (intitulé du poste, horaires et statut Travail ou Repos).
+            </p>
+            <div id="respCycleList"></div>
+
+            <div class="card" style="background:var(--surface-alt);margin-top:10px;padding:12px">
+              <label>Ajouter une étape au cycle</label>
+              <div class="grid-3">
+                <input id="newStepLabel" placeholder="Intitulé (ex: Matin, Garde, Repos)" />
+                <input id="newStepShift" placeholder="Horaire (ex: 06h-14h ou Repos)" />
+                <select id="newStepType">
+                  <option value="WORK">Travail</option>
+                  <option value="REST">Repos</option>
+                </select>
+              </div>
+              <button class="btn-sm btn-primary" style="margin-top:8px" onclick="window.addCustomCycleStep()">+ Ajouter ce jour au cycle</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-title">👥 Équipes & Décalages dans le cycle</div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px">
+              Créez vos équipes et définissez leur décalage en jours dans le cycle du département.
+            </p>
+            <div id="respTeamsList"></div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input id="respNewTeamName" placeholder="Nom équipe (ex : Équipe A)" />
+              <input id="respNewTeamOffset" type="number" min="0" value="0" style="width:90px" />
+              <button class="btn-sm btn-outline" onclick="window.addTeamToDraft()">+ Équipe</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <button class="btn-success" onclick="window.handleSaveCycleTeams()">Enregistrer le rythme et les équipes dans Firebase</button>
+        </div>
+      </div>
+
+      <!-- Onglet Personnel -->
+      <div id="tabPersonnel" class="anim-panel" style="display:none">
+        <div class="grid-3" style="margin-bottom:12px">
+          <div>
+            <label>Nom & Prénom</label>
+            <input id="respAddEmpName" placeholder="Ex : Kodjo Lawson" />
+          </div>
+          <div>
+            <label>Matricule</label>
+            <input id="respAddEmpMat" placeholder="Ex : MAT-01" />
+          </div>
+          <div>
+            <label>Équipe</label>
+            <select id="respAddEmpTeam"></select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:14px">
+          <div>
+            <label>Date de début de cycle</label>
+            <input id="respAddEmpDate" type="date" />
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn-primary" onclick="window.handleRespAddEmployee()">Ajouter au département</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nom & Prénom</th>
+                <th>Matricule</th>
+                <th>Équipe</th>
+                <th>Début cycle</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="respEmpTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Onglet Signalements & Audit -->
+      <div id="tabSignalements" class="anim-panel" style="display:none">
+        <div class="card-title">📋 Signalements (Congé / Maladie / Absence)</div>
+        <div class="table-wrap" style="margin-bottom:18px">
+          <table>
+            <thead>
+              <tr>
+                <th>Personnel</th>
+                <th>Type</th>
+                <th>Période</th>
+                <th>Motif</th>
+                <th>Statut</th>
+                <th>Décision</th>
+              </tr>
+            </thead>
+            <tbody id="respSignalementsTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card-title">🔔 Notifications reçues</div>
+        <div id="respNotifList" style="margin-bottom:16px"></div>
+
+        <div class="card-title">📜 Journal d'audit</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date/Heure</th><th>Auteur</th><th>Action</th></tr></thead>
+            <tbody id="respAuditTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESPACE PERSONNEL -->
+  <div id="persView" class="anim-page" style="display:none">
+    <div class="card">
+      <div class="card-title">
+        <div>
+          <span id="persDeptTitle">Programme du Département</span>
+          <small id="persDeptMeta" style="display:block;color:var(--muted);font-weight:500"></small>
+        </div>
+        <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input id="persNameFilter" placeholder="Écrivez votre nom pour filtrer..." style="width:220px" oninput="window.renderPersonnelSchedule()" />
+          <input id="persStartDate" type="date" style="width:auto" onchange="window.renderPersonnelSchedule()" />
+          <button class="btn-sm btn-outline" onclick="window.print()">📄 PDF</button>
+        </div>
+      </div>
+
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px">
+        Programme établi par le responsable du département, incluant les congés, maladies et absences validés.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="persMatrixHead"></thead>
+          <tbody id="persMatrixBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Action à une main : signaler un congé, maladie ou absence -->
+    <div class="one-hand-dock no-print">
+      <div style="font-weight:800;font-size:0.95rem;color:var(--primary);margin-bottom:10px">
+        ✋ Signaler un congé, une maladie ou une absence (notifie le responsable)
+      </div>
+      <div class="grid-3">
+        <div>
+          <label>Votre nom complet</label>
+          <input id="persReportName" placeholder="Saisissez votre nom" />
+        </div>
+        <div>
+          <label>Type</label>
+          <select id="persReportCat">
+            <option value="CONGE">Congé</option>
+            <option value="MALADIE">Maladie</option>
+            <option value="ABSENCE">Absence</option>
+          </select>
+        </div>
+        <div>
+          <label>Motif (optionnel)</label>
+          <input id="persReportMotif" placeholder="Précision éventuelle..." />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:10px">
+        <div>
+          <label>Date de début</label>
+          <input id="persReportStart" type="date" />
+        </div>
+        <div>
+          <label>Date de fin</label>
+          <input id="persReportEnd" type="date" />
+        </div>
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:12px;padding:12px" onclick="window.submitPersonnelReport()">
+        🚀 Envoyer au responsable du département
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    getDocs,
+    query,
+    where,
+    onSnapshot,
+    enableIndexedDbPersistence
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+  const RH_ACCESS_CODE = "RH2026";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA35nVTQ0tz5uK21m9KUH6lKVYypR9Sbj8",
+    authDomain: "planning-book.firebaseapp.com",
+    projectId: "planning-book",
+    storageBucket: "planning-book.firebasestorage.app",
+    messagingSenderId: "585874676687",
+    appId: "1:585874676687:web:a470492f5b895b3eac50ba"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Active la vraie persistance hors ligne de Firebase Firestore
+  enableIndexedDbPersistence(db).catch(() => {});
+
+  const STATE = {
+    role: null,
+    activeDeptId: null,
+    departements: [],
+    personnel: [],
+    exceptions: [],
+    notifications: [],
+    auditLogs: [],
+    draftCycle: [],
+    draftTeams: {},
+    unsubscribers: []
+  };
+
+  window.addEventListener("online", updateNetStatus);
+  window.addEventListener("offline", updateNetStatus);
+
+  function updateNetStatus() {
+    const badge = document.getElementById("netBadge");
+    if (navigator.onLine) {
+      badge.textContent = "● Base Firebase connectée";
+      badge.classList.remove("offline");
+    } else {
+      badge.textContent = "○ Hors ligne (cache actif)";
+      badge.classList.add("offline");
+    }
+  }
+
+  function toIso(d) {
+    const dt = new Date(d);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  }
+
+  function addDays(iso, n) {
+    const p = iso.split("-").map(Number);
+    return toIso(new Date(p[0], p[1] - 1, p[2] + n));
+  }
+
+  function diffDays(aIso, bIso) {
+    const a = aIso.split("-").map(Number);
+    const b = bIso.split("-").map(Number);
+    return Math.floor((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+
+  function showToast(msg, isErr = false) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.background = isErr ? "#991b1b" : "#0f172a";
+    el.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3800);
+  }
+
+  function generateChefCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "CH-";
+    for (let i = 0; i < 5; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    return code;
+  }
+
+  async function logAudit(deptId, auteur, action) {
+    try {
+      await addDoc(collection(db, "audit_logs"), {
+        deptId: deptId || "GLOBAL",
+        auteur: auteur || "Système",
+        action,
+        createdAt: new Date().toISOString()
+      });
+    } catch (e) {}
+  }
+
+  async function pushNotification(deptId, cibleRole, titre, message) {
+    try {
+      await addDoc(collection(db, "notifications"), {
+        deptId: deptId || "GLOBAL",
+        cibleRole,
+        titre,
+        message,
+        lue: false,
+        createdAt: new Date().toISOString()
+      });
+    } catch (e) {}
+  }
+
+  function clearListeners() {
+    STATE.unsubscribers.forEach(unsub => { try { unsub(); } catch (e) {} });
+    STATE.unsubscribers = [];
+  }
+
+  function startRealtimeSync() {
+    clearListeners();
+    STATE.unsubscribers.push(
+      onSnapshot(collection(db, "departements"), snap => {
+        STATE.departements = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        refreshCurrentView();
+      }),
+      onSnapshot(collection(db, "personnel"), snap => {
+        STATE.personnel = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        refreshCurrentView();
+      }),
+      onSnapshot(collection(db, "exceptions"), snap => {
+        STATE.exceptions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        refreshCurrentView();
+      }),
+      onSnapshot(collection(db, "notifications"), snap => {
+        STATE.notifications = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        refreshCurrentView();
+      }),
+      onSnapshot(collection(db, "audit_logs"), snap => {
+        STATE.auditLogs = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        refreshCurrentView();
+      })
+    );
+  }
+
+  function refreshCurrentView() {
+    if (STATE.role === "RH") window.renderRHView();
+    else if (STATE.role === "RESPONSABLE") renderRespView();
+    else if (STATE.role === "PERSONNEL") window.renderPersonnelSchedule();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const today = toIso(new Date());
+    ["rhStartDate", "respStartDate", "respExcStart", "respExcEnd", "respAddEmpDate", "persStartDate", "persReportStart", "persReportEnd"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = today;
+    });
+    updateNetStatus();
+  });
+
+  // ================= NAVIGATION =================
+
+  window.revealRoleChooser = () => {
+    document.getElementById("btnConsultProgramme").style.display = "none";
+    document.getElementById("roleChooser").style.display = "grid";
+  };
+
+  window.selectRoleForm = (role) => {
+    ["RH", "RESPONSABLE", "PERSONNEL"].forEach(r => {
+      document.getElementById("form" + r).style.display = r === role ? "block" : "none";
+      const btn = document.getElementById(r === "RH" ? "pickRH" : (r === "RESPONSABLE" ? "pickResp" : "pickPers"));
+      if (btn) btn.classList.toggle("selected", r === role);
+    });
+  };
+
+  window.goHome = () => {
+    clearListeners();
+    STATE.role = null;
+    STATE.activeDeptId = null;
+    ["homeView", "rhView", "respView", "persView"].forEach(id => {
+      document.getElementById(id).style.display = id === "homeView" ? "block" : "none";
+    });
+    document.getElementById("btnHome").style.display = "none";
+    document.getElementById("headerSubtitle").textContent = "Plannings en rotation & gestion d'équipes";
+  };
+
+  function openRoleView(role) {
+    STATE.role = role;
+    document.getElementById("homeView").style.display = "none";
+    document.getElementById("rhView").style.display = role === "RH" ? "block" : "none";
+    document.getElementById("respView").style.display = role === "RESPONSABLE" ? "block" : "none";
+    document.getElementById("persView").style.display = role === "PERSONNEL" ? "block" : "none";
+    document.getElementById("btnHome").style.display = "inline-flex";
+    startRealtimeSync();
+  }
+
+  // ================= CONNEXIONS =================
+
+  window.submitLoginRH = () => {
+    const code = String(document.getElementById("rhCodeInput").value || "").trim();
+    if (code !== RH_ACCESS_CODE) {
+      showToast("Code d'accès RH invalide.", true);
+      return;
+    }
+    document.getElementById("headerSubtitle").textContent = "Espace RH — Tous les départements";
+    openRoleView("RH");
+  };
+
+  window.submitLoginResp = async () => {
+    const nomDept = String(document.getElementById("respDeptInput").value || "").trim().toLowerCase();
+    const code = String(document.getElementById("respCodeInput").value || "").trim();
+    if (!nomDept || !code) {
+      showToast("Veuillez saisir le nom du département et votre code d'accès.", true);
+      return;
+    }
+    try {
+      const snap = await getDocs(collection(db, "departements"));
+      const found = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .find(d => String(d.nom || "").trim().toLowerCase() === nomDept && String(d.codeChef || "").trim() === code);
+      if (!found) {
+        showToast("Nom de département ou code d'accès incorrect.", true);
+        return;
+      }
+      STATE.activeDeptId = found.id;
+      document.getElementById("headerSubtitle").textContent = `Responsable • ${found.nom}`;
+      openRoleView("RESPONSABLE");
+    } catch (e) {
+      showToast("Erreur de connexion à Firestore : " + e.message, true);
+    }
+  };
+
+  window.submitOpenPersonnel = async () => {
+    const nomDept = String(document.getElementById("persDeptInput").value || "").trim().toLowerCase();
+    if (!nomDept) {
+      showToast("Veuillez saisir le nom de votre département.", true);
+      return;
+    }
+    try {
+      const snap = await getDocs(collection(db, "departements"));
+      const found = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .find(d => String(d.nom || "").trim().toLowerCase() === nomDept);
+      if (!found) {
+        showToast("Département introuvable. Vérifiez l'orthographe.", true);
+        return;
+      }
+      STATE.activeDeptId = found.id;
+      document.getElementById("headerSubtitle").textContent = `Personnel • ${found.nom}`;
+      openRoleView("PERSONNEL");
+    } catch (e) {
+      showToast("Erreur Firestore : " + e.message, true);
+    }
+  };
+
+  // ================= MOTEUR DE ROTATION =================
+
+  function computeDaySlot(emp, dept, exceptions, dateIso, onlyValidated) {
+    const ex = (exceptions || []).find(item => {
+      if (item.deptId !== dept.id) return false;
+      const matchName =
+        (item.matricule && emp.matricule && item.matricule.toUpperCase() === emp.matricule.toUpperCase()) ||
+        (item.nomComplet && emp.nomComplet && item.nomComplet.trim().toLowerCase() === emp.nomComplet.trim().toLowerCase());
+      const statusOk = onlyValidated ? item.statut === "VALIDE" : item.statut !== "REFUSE";
+      return matchName && statusOk && dateIso >= item.dateDebut && dateIso <= item.dateFin;
+    });
+
+    if (ex) {
+      return {
+        label: ex.categorie,
+        shift: ex.statut === "EN_ATTENTE" ? "En attente" : (ex.motif || "Validé"),
+        type: "EXCEPTION",
+        kind: ex.categorie
+      };
+    }
+
+    const cycle = Array.isArray(dept.cycle) ? dept.cycle : [];
+    if (!cycle.length) {
+      return { label: "Non défini", shift: "Définir rythme", type: "REST", kind: "REPOS" };
+    }
+
+    const offset = Number((dept.teams && dept.teams[emp.equipe]) || 0);
+    const delta = diffDays(emp.dateDebutCycle || toIso(new Date()), dateIso) + offset;
+    const idx = ((delta % cycle.length) + cycle.length) % cycle.length;
+    const step = cycle[idx];
+    return { label: step.label, shift: step.shift, type: step.type, kind: step.label, cycleIdx: idx };
+  }
+
+  function getSlotCss(slot) {
+    const k = String(slot.kind || slot.label || "").toLowerCase();
+    if (k.includes("maladie")) return "s-maladie";
+    if (k.includes("absence")) return "s-absence";
+    if (k.includes("conge") || k.includes("congé")) return "s-conge";
+    if (slot.type === "REST" || k.includes("repos")) return "s-repos";
+    const mod = (slot.cycleIdx || 0) % 3;
+    return mod === 0 ? "s-work-1" : (mod === 1 ? "s-work-2" : "s-work-3");
+  }
+
+  // ================= VUE RH =================
+
+  window.handleRHAddDept = async () => {
+    const nom = String(document.getElementById("rhNewDeptName").value || "").trim();
+    if (!nom) {
+      showToast("Veuillez saisir le nom du département.", true);
+      return;
+    }
+    const exists = STATE.departements.some(d => String(d.nom || "").trim().toLowerCase() === nom.toLowerCase());
+    if (exists) {
+      showToast("Ce département existe déjà.", true);
+      return;
+    }
+    try {
+      const codeChef = generateChefCode();
+      const docRef = await addDoc(collection(db, "departements"), {
+        nom,
+        codeChef,
+        cycle: [],
+        teams: { "Équipe A": 0 },
+        createdAt: new Date().toISOString()
+      });
+      await logAudit(docRef.id, "RH", `Création du département "${nom}" (Code Chef: ${codeChef})`);
+      document.getElementById("rhNewDeptName").value = "";
+      showToast(`Département "${nom}" créé ! Code Chef : ${codeChef}`);
+    } catch (e) {
+      showToast("Erreur création département : " + e.message, true);
+    }
+  };
+
+  window.renderRHView = () => {
+    const filterSel = document.getElementById("rhDeptFilter");
+    const prev = filterSel.value;
+    filterSel.innerHTML = '<option value="ALL">Tous les départements</option>' +
+      STATE.departements.map(d => `<option value="${d.id}">${d.nom}</option>`).join("");
+    if (["ALL", ...STATE.departements.map(d => d.id)].includes(prev)) filterSel.value = prev;
+
+    const queryText = String(document.getElementById("rhSearchInput").value || "").trim().toLowerCase();
+    const deptFilter = filterSel.value;
+    const startIso = document.getElementById("rhStartDate").value || toIso(new Date());
+    const daysCount = Number(document.getElementById("rhDaysCount").value || 14);
+    const dates = [];
+    for (let i = 0; i < daysCount; i++) dates.push(addDays(startIso, i));
+
+    const depts = STATE.departements.filter(d => {
+      if (deptFilter !== "ALL" && d.id !== deptFilter) return false;
+      if (!queryText) return true;
+      const matchDept = String(d.nom || "").toLowerCase().includes(queryText);
+      const matchEmp = STATE.personnel.some(p => p.deptId === d.id &&
+        (String(p.nomComplet || "").toLowerCase().includes(queryText) ||
+         String(p.matricule || "").toLowerCase().includes(queryText) ||
+         String(p.equipe || "").toLowerCase().includes(queryText)));
+      return matchDept || matchEmp;
+    });
+
+    document.getElementById("rhDepartmentsContainer").innerHTML = depts.map(dept => {
+      const emps = STATE.personnel.filter(p => {
+        if (p.deptId !== dept.id) return false;
+        if (!queryText) return true;
+        return String(dept.nom || "").toLowerCase().includes(queryText) ||
+          String(p.nomComplet || "").toLowerCase().includes(queryText) ||
+          String(p.matricule || "").toLowerCase().includes(queryText) ||
+          String(p.equipe || "").toLowerCase().includes(queryText);
+      });
+
+      const rowsHtml = emps.map(emp => {
+        const cells = dates.map(d => {
+          const slot = computeDaySlot(emp, dept, STATE.exceptions, d, false);
+          return `<td><div class="shift-box ${getSlotCss(slot)}">${slot.label}<br><span style="font-weight:400;font-size:0.66rem">${slot.shift}</span></div></td>`;
+        }).join("");
+        return `
+          <tr>
+            <td><b>${emp.nomComplet}</b><br><small style="color:var(--muted)">${emp.matricule || ""}</small></td>
+            <td><span class="pill pill-ok">${emp.equipe || "—"}</span></td>
+            ${cells}
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Aucun personnel enregistré dans ce département.</td></tr>`;
+
+      return `
+        <div class="card" style="background:var(--surface-alt);margin-bottom:14px">
+          <div class="card-title">
+            <div>
+              <span>📂 ${dept.nom}</span>
+              <span class="pill pill-ok" style="margin-left:6px">Code Chef : ${dept.codeChef}</span>
+            </div>
+            <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn-sm btn-primary" onclick="window.rhEditDept('${dept.id}')">Modifier ce programme</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Personnel</th>
+                  <th>Équipe</th>
+                  ${dates.map(d => `<th>${d.slice(5)}</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }).join("") || '<p style="color:var(--muted)">Aucun département créé. Utilisez le champ ci-dessus pour ajouter un département.</p>';
+  };
+
+  window.rhEditDept = (deptId) => {
+    STATE.activeDeptId = deptId;
+    document.getElementById("headerSubtitle").textContent = "RH • Modification de programme département";
+    openRoleView("RESPONSABLE");
+  };
+
+  // ================= VUE RESPONSABLE DEPARTEMENT =================
+
+  function getActiveDept() {
+    return STATE.departements.find(d => d.id === STATE.activeDeptId) || null;
+  }
+
+  window.switchRespTab = (tabId, btn) => {
+    ["tabPlanning", "tabRythme", "tabPersonnel", "tabSignalements"].forEach(id => {
+      document.getElementById(id).style.display = id === tabId ? "block" : "none";
+    });
+    document.querySelectorAll("#respView .tab-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  };
+
+  function renderRespView() {
+    const dept = getActiveDept();
+    if (!dept) return;
+
+    document.getElementById("respDeptTitle").textContent = `Département : ${dept.nom} (Code : ${dept.codeChef})`;
+    document.getElementById("noCycleNotice").style.display = (!dept.cycle || !dept.cycle.length) ? "block" : "none";
+
+    const pending = STATE.exceptions.filter(ex => ex.deptId === dept.id && ex.statut === "EN_ATTENTE");
+    const badge = document.getElementById("respPendingBadge");
+    if (pending.length) {
+      badge.style.display = "inline-block";
+      badge.textContent = `${pending.length} signalement(s) en attente`;
+    } else {
+      badge.style.display = "none";
+    }
+
+    const emps = STATE.personnel.filter(p => p.deptId === dept.id);
+    document.getElementById("respExcEmp").innerHTML = emps.map(e =>
+      `<option value="${e.id}">${e.nomComplet} (${e.matricule || "Sans matricule"} • ${e.equipe})</option>`
+    ).join("");
+
+    const teamKeys = Object.keys(dept.teams || { "Équipe A": 0 });
+    document.getElementById("respAddEmpTeam").innerHTML = teamKeys.map(t => `<option value="${t}">${t}</option>`).join("");
+
+    STATE.draftCycle = JSON.parse(JSON.stringify(dept.cycle || []));
+    STATE.draftTeams = JSON.parse(JSON.stringify(dept.teams || { "Équipe A": 0 }));
+
+    window.renderRespPlanning();
+    renderDraftCycleAndTeams();
+    renderRespPersonnel();
+    renderRespSignalementsAndAudit();
+    window.updateReplacementSuggestions();
+  }
+
+  window.renderRespPlanning = () => {
+    const dept = getActiveDept();
+    if (!dept) return;
+    const startIso = document.getElementById("respStartDate").value || toIso(new Date());
+    const daysCount = Number(document.getElementById("respDaysCount").value || 14);
+    const search = String(document.getElementById("respSearchEmp").value || "").trim().toLowerCase();
+
+    const dates = [];
+    for (let i = 0; i < daysCount; i++) dates.push(addDays(startIso, i));
+
+    document.getElementById("respMatrixHead").innerHTML = `
+      <tr>
+        <th>Personnel</th>
+        <th>Équipe</th>
+        ${dates.map(d => `<th>${d.slice(5)}</th>`).join("")}
+      </tr>
+    `;
+
+    const emps = STATE.personnel.filter(p => {
+      if (p.deptId !== dept.id) return false;
+      if (!search) return true;
+      return String(p.nomComplet || "").toLowerCase().includes(search) ||
+        String(p.matricule || "").toLowerCase().includes(search) ||
+        String(p.equipe || "").toLowerCase().includes(search);
+    });
+
+    document.getElementById("respMatrixBody").innerHTML = emps.map(emp => {
+      const cells = dates.map(d => {
+        const slot = computeDaySlot(emp, dept, STATE.exceptions, d, false);
+        return `<td><div class="shift-box ${getSlotCss(slot)}">${slot.label}<br><span style="font-weight:400;font-size:0.66rem">${slot.shift}</span></div></td>`;
+      }).join("");
+      return `
+        <tr>
+          <td><b>${emp.nomComplet}</b><br><small style="color:var(--muted)">${emp.matricule || ""}</small></td>
+          <td><span class="pill pill-ok">${emp.equipe}</span></td>
+          ${cells}
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Ajoutez du personnel dans l'onglet « Personnel ».</td></tr>`;
+  };
+
+  window.updateReplacementSuggestions = () => {
+    const dept = getActiveDept();
+    if (!dept) return;
+    const targetId = document.getElementById("respExcEmp").value;
+    const d1 = document.getElementById("respExcStart").value || toIso(new Date());
+    const box = document.getElementById("respSuggestionsBox");
+    const list = document.getElementById("respSuggestionsList");
+
+    const candidates = STATE.personnel.filter(p => p.deptId === dept.id && p.id !== targetId);
+    if (!candidates.length) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+
+    const ranked = candidates.map(cand => {
+      const todaySlot = computeDaySlot(cand, dept, STATE.exceptions, d1, false);
+      const prevSlot = computeDaySlot(cand, dept, STATE.exceptions, addDays(d1, -1), false);
+      const isRest = todaySlot.type === "REST" || String(todaySlot.label).toLowerCase().includes("repos");
+      const prevNight = String(prevSlot.label).toLowerCase().includes("nuit");
+      let score = 10;
+      let reason = `Prévu : ${todaySlot.label}`;
+      if (isRest && !prevNight) { score = 100; reason = "En repos (disponible idéalement)"; }
+      else if (isRest && prevNight) { score = 50; reason = "En repos (sort de nuit)"; }
+      return { cand, score, reason };
+    }).sort((a, b) => b.score - a.score);
+
+    list.innerHTML = ranked.slice(0, 4).map(r => {
+      const cls = r.score >= 100 ? "pill-ok" : (r.score >= 50 ? "pill-warn" : "pill-bad");
+      return `
+        <div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:0.8rem">
+          <b>${r.cand.nomComplet}</b><br>
+          <span class="pill ${cls}" style="margin:4px 0">${r.reason}</span><br>
+          <button class="btn-sm btn-outline" style="margin-top:4px" onclick="window.applyReplacementNote('${r.cand.nomComplet.replace(/'/g, "\\'")}')">Choisir en renfort</button>
+        </div>
+      `;
+    }).join("");
+  };
+
+  window.applyReplacementNote = (name) => {
+    document.getElementById("respExcMotif").value = `Renfort assuré par : ${name}`;
+    showToast(`Remplaçant noté : ${name}`);
+  };
+
+  window.handleRespSaveException = async () => {
+    const dept = getActiveDept();
+    const empId = document.getElementById("respExcEmp").value;
+    const emp = STATE.personnel.find(p => p.id === empId);
+    const d1 = document.getElementById("respExcStart").value;
+    const d2 = document.getElementById("respExcEnd").value || d1;
+    const cat = document.getElementById("respExcCat").value;
+    const motif = document.getElementById("respExcMotif").value;
+
+    if (!emp || !d1) {
+      showToast("Sélectionnez un membre du personnel et une date.", true);
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "exceptions"), {
+        deptId: dept.id,
+        matricule: emp.matricule || "",
+        nomComplet: emp.nomComplet,
+        dateDebut: d1,
+        dateFin: d2,
+        categorie: cat,
+        statut: "VALIDE",
+        motif: motif || cat,
+        creePar: "RESPONSABLE",
+        createdAt: new Date().toISOString()
+      });
+      await logAudit(dept.id, "RESPONSABLE", `${cat} enregistré pour ${emp.nomComplet} du ${d1} au ${d2}`);
+      document.getElementById("respExcMotif").value = "";
+      showToast(`${cat} enregistré dans Firebase.`);
+    } catch (e) {
+      showToast("Erreur : " + e.message, true);
+    }
+  };
+
+  window.runNaturalLanguageAssistant = () => {
+    const raw = String(document.getElementById("nlPromptInput").value || "").trim();
+    const fb = document.getElementById("nlFeedback");
+    if (!raw) {
+      fb.textContent = "Écrivez une instruction (ex: \"Moussa en congé du 10 au 12\").";
+      return;
+    }
+    const lower = raw.toLowerCase();
+    const dept = getActiveDept();
+    const emps = STATE.personnel.filter(p => p.deptId === dept.id);
+    const found = emps.find(e =>
+      lower.includes(String(e.nomComplet || "").toLowerCase().split(" ")[0]) ||
+      (e.matricule && lower.includes(String(e.matricule).toLowerCase()))
+    );
+
+    let cat = "CONGE";
+    if (lower.includes("malad")) cat = "MALADIE";
+    else if (lower.includes("absen")) cat = "ABSENCE";
+
+    const today = toIso(new Date());
+    let d1 = lower.includes("demain") ? addDays(today, 1) : today;
+    let d2 = d1;
+    const baseYM = d1.slice(0, 8);
+
+    const range = lower.match(/du\s+(\d{1,2})(?:\s+\w+)?\s+au\s+(\d{1,2})/);
+    const single = !range && lower.match(/\ble\s+(\d{1,2})\b/);
+    if (range) {
+      d1 = baseYM + String(range[1]).padStart(2, "0");
+      d2 = baseYM + String(range[2]).padStart(2, "0");
+    } else if (single) {
+      d1 = baseYM + String(single[1]).padStart(2, "0");
+      d2 = d1;
+    }
+
+    if (found) document.getElementById("respExcEmp").value = found.id;
+    document.getElementById("respExcStart").value = d1;
+    document.getElementById("respExcEnd").value = d2;
+    document.getElementById("respExcCat").value = cat;
+    document.getElementById("respExcMotif").value = raw;
+    window.updateReplacementSuggestions();
+
+    fb.textContent = `Interprété : ${found ? found.nomComplet : "Personnel"} • ${cat} du ${d1} au ${d2}. Cliquez sur « Valider sur le programme ».`;
+  };
+
+  function renderDraftCycleAndTeams() {
+    document.getElementById("respCycleList").innerHTML = STATE.draftCycle.map((st, idx) => `
+      <div class="cycle-row">
+        <b>Jour ${idx + 1}</b>
+        <input value="${st.label}" style="width:130px" onchange="window._updateDraftCycle(${idx},'label',this.value)" />
+        <input value="${st.shift}" style="width:110px" onchange="window._updateDraftCycle(${idx},'shift',this.value)" />
+        <select style="width:105px" onchange="window._updateDraftCycle(${idx},'type',this.value)">
+          <option value="WORK" ${st.type === "WORK" ? "selected" : ""}>Travail</option>
+          <option value="REST" ${st.type === "REST" ? "selected" : ""}>Repos</option>
+        </select>
+        <button class="btn-sm btn-danger" onclick="window._removeDraftCycle(${idx})">✕</button>
+      </div>
+    `).join("") || '<p style="color:var(--muted);font-size:0.82rem">Aucune étape dans le cycle. Ajoutez les jours ci-dessous.</p>';
+
+    document.getElementById("respTeamsList").innerHTML = Object.keys(STATE.draftTeams).map(k => `
+      <div class="cycle-row">
+        <b>${k}</b>
+        <span style="font-size:0.78rem;color:var(--muted)">Décalage (jours) :</span>
+        <input type="number" value="${STATE.draftTeams[k]}" style="width:80px" onchange="window._updateDraftTeam('${k}',this.value)" />
+        <button class="btn-sm btn-danger" onclick="window._removeDraftTeam('${k}')">✕</button>
+      </div>
+    `).join("");
+  }
+
+  window._updateDraftCycle = (idx, field, val) => { STATE.draftCycle[idx][field] = val; };
+  window._removeDraftCycle = (idx) => { STATE.draftCycle.splice(idx, 1); renderDraftCycleAndTeams(); };
+  window._updateDraftTeam = (k, val) => { STATE.draftTeams[k] = Number(val); };
+  window._removeDraftTeam = (k) => { delete STATE.draftTeams[k]; renderDraftCycleAndTeams(); };
+
+  window.addCustomCycleStep = () => {
+    const label = String(document.getElementById("newStepLabel").value || "").trim();
+    const shift = String(document.getElementById("newStepShift").value || "").trim() || label;
+    const type = document.getElementById("newStepType").value;
+    if (!label) {
+      showToast("Saisissez l'intitulé du poste (ex : Matin, Garde, Repos).", true);
+      return;
+    }
+    STATE.draftCycle.push({ label, shift, type });
+    document.getElementById("newStepLabel").value = "";
+    document.getElementById("newStepShift").value = "";
+    renderDraftCycleAndTeams();
+  };
+
+  window.addTeamToDraft = () => {
+    const name = String(document.getElementById("respNewTeamName").value || "").trim();
+    const offset = Number(document.getElementById("respNewTeamOffset").value || 0);
+    if (!name) return;
+    STATE.draftTeams[name] = offset;
+    document.getElementById("respNewTeamName").value = "";
+    renderDraftCycleAndTeams();
+  };
+
+  window.handleSaveCycleTeams = async () => {
+    const dept = getActiveDept();
+    if (!STATE.draftCycle.length) {
+      showToast("Ajoutez au moins un jour dans le rythme du département.", true);
+      return;
+    }
+    try {
+      await updateDoc(doc(db, "departements", dept.id), {
+        cycle: STATE.draftCycle,
+        teams: STATE.draftTeams
+      });
+      await logAudit(dept.id, "RESPONSABLE", `Enregistrement du rythme (${STATE.draftCycle.length} jours) et des équipes`);
+      showToast("Rythme et équipes enregistrés dans Firebase !");
+    } catch (e) {
+      showToast("Erreur sauvegarde : " + e.message, true);
+    }
+  };
+
+  window.handleRespAddEmployee = async () => {
+    const dept = getActiveDept();
+    const nom = String(document.getElementById("respAddEmpName").value || "").trim();
+    const mat = String(document.getElementById("respAddEmpMat").value || "").trim().toUpperCase();
+    const team = document.getElementById("respAddEmpTeam").value;
+    const dt = document.getElementById("respAddEmpDate").value || toIso(new Date());
+    if (!nom) {
+      showToast("Veuillez saisir le nom et prénom.", true);
+      return;
+    }
+    try {
+      await addDoc(collection(db, "personnel"), {
+        deptId: dept.id,
+        nomComplet: nom,
+        matricule: mat,
+        equipe: team || "Équipe A",
+        dateDebutCycle: dt,
+        createdAt: new Date().toISOString()
+      });
+      await logAudit(dept.id, "RESPONSABLE", `Ajout personnel : ${nom} (${team})`);
+      document.getElementById("respAddEmpName").value = "";
+      document.getElementById("respAddEmpMat").value = "";
+      showToast(`${nom} ajouté au département.`);
+    } catch (e) {
+      showToast("Erreur ajout : " + e.message, true);
+    }
+  };
+
+  window.handleRespChangeEmpTeam = async (empId, team) => {
+    const dept = getActiveDept();
+    try {
+      await updateDoc(doc(db, "personnel", empId), { equipe: team });
+      await logAudit(dept.id, "RESPONSABLE", `Changement d'équipe -> ${team}`);
+      showToast("Équipe mise à jour.");
+    } catch (e) {
+      showToast("Erreur : " + e.message, true);
+    }
+  };
+
+  window.handleRespDeleteEmp = async (empId, nom) => {
+    const dept = getActiveDept();
+    if (!confirm(`Voulez-vous vraiment supprimer ${nom} de ce département ?`)) return;
+    try {
+      await deleteDoc(doc(db, "personnel", empId));
+      await logAudit(dept.id, "RESPONSABLE", `Suppression du personnel : ${nom}`);
+      showToast(`${nom} a été supprimé du département.`);
+    } catch (e) {
+      showToast("Erreur suppression : " + e.message, true);
+    }
+  };
+
+  function renderRespPersonnel() {
+    const dept = getActiveDept();
+    const emps = STATE.personnel.filter(p => p.deptId === dept.id);
+    const teamKeys = Object.keys(dept.teams || { "Équipe A": 0 });
+
+    document.getElementById("respEmpTbody").innerHTML = emps.map(e => `
+      <tr>
+        <td><b>${e.nomComplet}</b></td>
+        <td>${e.matricule || "—"}</td>
+        <td>
+          <select style="width:auto" onchange="window.handleRespChangeEmpTeam('${e.id}', this.value)">
+            ${teamKeys.map(t => `<option value="${t}" ${t === e.equipe ? "selected" : ""}>${t}</option>`).join("")}
+          </select>
+        </td>
+        <td>${e.dateDebutCycle}</td>
+        <td>
+          <button class="btn-sm btn-danger" onclick="window.handleRespDeleteEmp('${e.id}','${String(e.nomComplet).replace(/'/g, "\\'")}')">Supprimer</button>
+        </td>
+      </tr>
+    `).join("") || '<tr><td colspan="5" style="color:var(--muted)">Aucun personnel enregistré.</td></tr>';
+  }
+
+  function renderRespSignalementsAndAudit() {
+    const dept = getActiveDept();
+    const exs = STATE.exceptions.filter(ex => ex.deptId === dept.id);
+
+    document.getElementById("respSignalementsTbody").innerHTML = exs.map(ex => {
+      const pill = ex.statut === "VALIDE" ? "pill-ok" : (ex.statut === "REFUSE" ? "pill-bad" : "pill-warn");
+      const btns = ex.statut === "EN_ATTENTE" ? `
+        <button class="btn-sm btn-success" onclick="window.decideException('${ex.id}','VALIDE')">Valider</button>
+        <button class="btn-sm btn-danger" onclick="window.decideException('${ex.id}','REFUSE')">Refuser</button>
+      ` : "—";
+      return `
+        <tr>
+          <td><b>${ex.nomComplet || ex.matricule}</b></td>
+          <td>${ex.categorie}</td>
+          <td>${ex.dateDebut} → ${ex.dateFin}</td>
+          <td>${ex.motif || ""}</td>
+          <td><span class="pill ${pill}">${ex.statut}</span></td>
+          <td style="display:flex;gap:6px">${btns}</td>
+        </tr>
+      `;
+    }).join("") || '<tr><td colspan="6" style="color:var(--muted)">Aucun signalement.</td></tr>';
+
+    const notifs = STATE.notifications.filter(n => n.deptId === dept.id && n.cibleRole === "RESPONSABLE");
+    document.getElementById("respNotifList").innerHTML = notifs.map(n => `
+      <div class="cycle-row"><div><b>${n.titre}</b> — ${n.message}</div></div>
+    `).join("") || '<p style="color:var(--muted);font-size:0.84rem">Aucune notification.</p>';
+
+    const logs = STATE.auditLogs.filter(l => l.deptId === dept.id).slice(0, 25);
+    document.getElementById("respAuditTbody").innerHTML = logs.map(l => `
+      <tr><td>${l.createdAt || ""}</td><td><b>${l.auteur}</b></td><td>${l.action}</td></tr>
+    `).join("");
+  }
+
+  window.decideException = async (exId, decision) => {
+    const dept = getActiveDept();
+    try {
+      await updateDoc(doc(db, "exceptions", exId), { statut: decision });
+      await logAudit(dept.id, "RESPONSABLE", `Signalement ${exId} -> ${decision}`);
+      showToast(`Signalement ${decision === "VALIDE" ? "validé" : "refusé"}.`);
+    } catch (e) {
+      showToast("Erreur : " + e.message, true);
+    }
+  };
+
+  // ================= VUE PERSONNEL =================
+
+  window.renderPersonnelSchedule = () => {
+    const dept = getActiveDept();
+    if (!dept) return;
+    const emps = STATE.personnel.filter(p => p.deptId === dept.id);
+    const validExs = STATE.exceptions.filter(ex => ex.deptId === dept.id && ex.statut === "VALIDE");
+    const filterName = String(document.getElementById("persNameFilter").value || "").trim().toLowerCase();
+    const startIso = document.getElementById("persStartDate").value || toIso(new Date());
+
+    document.getElementById("persDeptTitle").textContent = `Département : ${dept.nom}`;
+    document.getElementById("persDeptMeta").textContent = `${emps.length} membre(s) • Congés, maladies et absences validés affichés`;
+
+    const dates = [];
+    for (let i = 0; i < 14; i++) dates.push(addDays(startIso, i));
+
+    document.getElementById("persMatrixHead").innerHTML = `
+      <tr>
+        <th>Personnel</th>
+        <th>Équipe</th>
+        ${dates.map(d => `<th>${d.slice(5)}</th>`).join("")}
+      </tr>
+    `;
+
+    const filtered = emps.filter(e =>
+      !filterName ||
+      String(e.nomComplet || "").toLowerCase().includes(filterName) ||
+      String(e.matricule || "").toLowerCase().includes(filterName)
+    );
+
+    document.getElementById("persMatrixBody").innerHTML = filtered.map(emp => {
+      const cells = dates.map(d => {
+        const slot = computeDaySlot(emp, dept, validExs, d, true);
+        return `<td><div class="shift-box ${getSlotCss(slot)}">${slot.label}<br><span style="font-weight:400;font-size:0.66rem">${slot.shift}</span></div></td>`;
+      }).join("");
+      return `
+        <tr>
+          <td><b>${emp.nomComplet}</b></td>
+          <td><span class="pill pill-ok">${emp.equipe}</span></td>
+          ${cells}
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Aucun programme correspondant à ce nom.</td></tr>`;
+  };
+
+  window.submitPersonnelReport = async () => {
+    const dept = getActiveDept();
+    if (!dept) return;
+    const nom = String(document.getElementById("persReportName").value || "").trim();
+    const cat = document.getElementById("persReportCat").value;
+    const motif = String(document.getElementById("persReportMotif").value || "").trim();
+    const d1 = document.getElementById("persReportStart").value;
+    const d2 = document.getElementById("persReportEnd").value || d1;
+
+    if (!nom || !d1) {
+      showToast("Veuillez indiquer votre nom et la date.", true);
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "exceptions"), {
+        deptId: dept.id,
+        matricule: "",
+        nomComplet: nom,
+        dateDebut: d1,
+        dateFin: d2,
+        categorie: cat,
+        statut: "EN_ATTENTE",
+        motif: motif || `Signalement ${cat.toLowerCase()}`,
+        creePar: "PERSONNEL",
+        createdAt: new Date().toISOString()
+      });
+
+      await pushNotification(
+        dept.id,
+        "RESPONSABLE",
+        `Signalement ${cat} — ${dept.nom}`,
+        `${nom} signale un(e) ${cat.toLowerCase()} du ${d1} au ${d2}${motif ? " (" + motif + ")" : ""}.`
+      );
+      await logAudit(dept.id, nom, `Signalement ${cat} du ${d1} au ${d2}`);
+
+      document.getElementById("persReportMotif").value = "";
+      showToast("Signalement envoyé ! Le responsable du département a reçu une notification.");
+    } catch (e) {
+      showToast("Erreur envoi signalement : " + e.message, true);
+    }
+  };
+</script>
+</body>
+</html>
