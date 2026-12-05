@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Planning Book" />
-  <title>Planning Book — Pilotage & Plannings</title>
+  <title>Planning Book</title>
   <link id="pwaManifestLink" rel="manifest" />
   <style>
     :root {
@@ -37,8 +37,8 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.11), transparent 38%),
-        radial-gradient(circle at 88% 15%, rgba(14, 165, 233, 0.10), transparent 36%),
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.10), transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(14, 165, 233, 0.09), transparent 36%),
         var(--bg);
       color: var(--ink);
       min-height: 100vh;
@@ -46,26 +46,20 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Animations de pages & panneaux */
-    @keyframes viewEnter {
-      0% { opacity: 0; transform: translateY(16px) scale(0.988); filter: blur(2px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    }
-    @keyframes panelReveal {
-      0% { opacity: 0; transform: translateY(-8px) scale(0.99); }
+    @keyframes pageIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.99); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes subtlePulse {
-      0%, 100% { box-shadow: 0 10px 25px rgba(29, 78, 216, 0.25); }
-      50% { box-shadow: 0 10px 30px rgba(29, 78, 216, 0.42), 0 0 0 8px rgba(29, 78, 216, 0.08); }
+    @keyframes dropOpen {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .view-enter { animation: viewEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .panel-reveal { animation: panelReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-anim { animation: pageIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .open-anim { animation: dropOpen 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    /* Barre supérieure */
     header {
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(12px);
       color: #fff;
       padding: 13px 20px;
@@ -81,87 +75,76 @@
     }
 
     .brand { display: flex; align-items: center; gap: 11px; }
-    .brand-mark {
+    .brand-logo {
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.95rem; color: #fff;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+      font-weight: 900; font-size: 0.94rem; color: #fff;
     }
     .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.015em; }
-    .brand small { font-size: 0.74rem; color: #cbd5e1; display: block; margin-top: 1px; }
+    .brand small { font-size: 0.74rem; color: #cbd5e1; display: block; }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .net-pill {
+    .net-badge {
       font-size: 0.73rem; font-weight: 700; padding: 5px 11px; border-radius: 999px;
-      background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.25);
+      background: rgba(34, 197, 94, 0.16); color: #86efac;
     }
-    .net-pill.offline {
-      background: rgba(239, 68, 68, 0.22); color: #fca5a5; border-color: rgba(252, 165, 165, 0.3);
-    }
+    .net-badge.offline { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 
-    .wrap { max-width: 1240px; margin: 22px auto; padding: 0 15px; }
+    .container { max-width: 1260px; margin: 22px auto; padding: 0 15px; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+      box-shadow: var(--shadow-sm); transition: box-shadow 0.2s ease;
     }
     .card:hover { box-shadow: var(--shadow-lg); }
 
-    .card-head {
+    .top-bar {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
     }
-    .card-head h2, .card-head h3 { font-size: 1.04rem; font-weight: 800; letter-spacing: -0.01em; }
+    .top-bar h2, .top-bar h3 { font-size: 1.05rem; font-weight: 800; }
 
-    /* Accueil */
     .hero {
-      max-width: 720px; margin: 38px auto 18px; text-align: center;
+      max-width: 720px; margin: 40px auto 18px; text-align: center;
       padding: 40px 26px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 24px; box-shadow: var(--shadow-lg);
     }
-    .hero h2 { font-size: 1.62rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 10px; }
-    .hero p { color: var(--muted); font-size: 0.96rem; max-width: 540px; margin: 0 auto 24px; line-height: 1.5; }
+    .hero h2 { font-size: 1.62rem; font-weight: 900; margin-bottom: 10px; }
+    .hero p { color: var(--muted); font-size: 0.95rem; max-width: 540px; margin: 0 auto 24px; line-height: 1.5; }
 
     .btn-cta {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff; padding: 15px 30px; border-radius: 999px; font-size: 1rem;
-      animation: subtlePulse 2.6s infinite;
+      color: #fff; padding: 14px 30px; border-radius: 999px; font-size: 1rem;
+      box-shadow: 0 10px 24px rgba(29, 78, 216, 0.25);
     }
 
-    .role-cards {
+    .role-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px; margin-top: 22px; text-align: left;
     }
-    .role-tile {
+    .role-btn {
       background: var(--surface-2); border: 1.5px solid var(--border);
-      border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 5px;
-      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 4px;
+      transition: all 0.18s ease;
     }
-    .role-tile:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-3px); }
-    .role-tile.selected { border-color: var(--primary-dark); background: #dbeafe; }
-    .role-tile strong { font-size: 0.96rem; color: var(--ink); }
-    .role-tile span { font-size: 0.79rem; color: var(--muted); font-weight: 500; line-height: 1.35; }
+    .role-btn:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); }
+    .role-btn.active { border-color: var(--primary-dark); background: #dbeafe; }
+    .role-btn strong { font-size: 0.95rem; color: var(--ink); }
+    .role-btn span { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
 
-    .auth-card { max-width: 560px; margin: 18px auto 0; text-align: left; }
+    .auth-box { max-width: 550px; margin: 18px auto 0; text-align: left; }
 
-    /* Champs & Boutons */
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 
     label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
       border-radius: 10px; font-size: 0.9rem; background: #fff; color: var(--ink);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    textarea { min-height: 82px; resize: vertical; line-height: 1.45; }
+    textarea { min-height: 78px; resize: vertical; line-height: 1.45; }
     input:focus, select:focus, textarea:focus {
       outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
@@ -169,69 +152,75 @@
     button {
       padding: 10px 15px; border: none; border-radius: 10px; font-size: 0.87rem;
       font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.13s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
     button:active { transform: scale(0.97); }
     button:hover { filter: brightness(0.96); }
 
-    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22); }
-    .btn-success { background: var(--success); color: #fff; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.22); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
     .btn-warn { background: var(--warn); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--border); }
     .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
 
-    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; }
-    .badge-ok { background: var(--success-soft); color: var(--success); }
-    .badge-warn { background: var(--warn-soft); color: var(--warn); }
-    .badge-bad { background: var(--danger-soft); color: var(--danger); }
+    .pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; }
+    .pill-ok { background: var(--success-soft); color: var(--success); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-bad { background: var(--danger-soft); color: var(--danger); }
 
-    /* Tableaux & Grilles */
-    .table-box { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; }
+    .notif-box {
+      background: var(--primary-soft); border: 1px solid #bfdbfe;
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+    }
+    .notif-item { font-size: 0.83rem; font-weight: 700; color: var(--primary-dark); padding: 4px 0; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: #fff; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { background: var(--surface-2); font-weight: 800; color: var(--muted); }
 
-    .slot { padding: 6px 5px; border-radius: 8px; text-align: center; font-size: 0.74rem; font-weight: 800; }
-    .slot-work { background: #dbeafe; color: #1e3a8a; border: 1px solid #bfdbfe; }
-    .slot-rest { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
-    .slot-leave { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .slot { padding: 6px 6px; border-radius: 8px; text-align: center; font-size: 0.74rem; font-weight: 800; }
+    .slot-work { background: #dbeafe; color: #1e3a8a; }
+    .slot-rest { background: #f1f5f9; color: #475569; }
+    .slot-leave { background: #fef3c7; color: #92400e; }
 
-    .team-card {
+    .team-box {
       background: var(--surface-2); border: 1.5px solid var(--border);
-      border-radius: 14px; padding: 15px; margin-bottom: 12px; transition: border-color 0.2s ease;
+      border-radius: 14px; padding: 15px; margin-bottom: 12px;
     }
-    .team-card.closed { border-color: #86efac; background: #f0fdf4; }
 
-    .indiv-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+    .indiv-list {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 12px; margin-top: 12px;
     }
-    .indiv-person {
-      background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
-      padding: 15px; box-shadow: var(--shadow-sm);
+    .indiv-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 15px;
     }
     .indiv-days {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
-      gap: 7px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 6px; margin-top: 10px;
     }
 
-    /* Assistant IA */
-    .ai-studio {
+    .ai-box {
       background: linear-gradient(145deg, #eff6ff, #f8fafc);
       border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 18px; margin-top: 14px;
     }
-    .ai-result-note {
-      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-      background: #fff; border: 1px solid #dbeafe; font-size: 0.83rem; font-weight: 700; color: var(--primary-dark);
+    .ai-output {
+      margin-top: 10px; padding: 11px 13px; border-radius: 10px;
+      background: #fff; border: 1px solid #dbeafe; font-size: 0.84rem;
+      font-weight: 700; color: var(--primary-dark); line-height: 1.45;
     }
 
-    /* Toast */
+    .footer-code-bar {
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
       padding: 12px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
       z-index: 120; box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28); max-width: 390px;
-      display: none; animation: panelReveal 0.22s ease-out both;
+      display: none; animation: dropOpen 0.2s ease-out both;
     }
 
     @media print {
@@ -245,181 +234,212 @@
 
 <header>
   <div class="brand">
-    <div class="brand-mark">PB</div>
+    <div class="brand-logo">PB</div>
     <div>
       <h1>Planning Book</h1>
-      <small id="headerSub">Application de gestion des plannings</small>
+      <small id="headerSub">Gestion des plannings</small>
     </div>
   </div>
-  <div class="header-actions">
-    <span id="netChip" class="net-pill">● En ligne</span>
-    <button id="btnInstallApp" class="btn-sm btn-primary" style="display:none" onclick="window.triggerPWAInstall()">Installer l'application</button>
-    <button id="btnSyncQueue" class="btn-sm btn-warn" style="display:none" onclick="window.syncOfflineQueue()">Synchroniser</button>
-    <button id="btnLogout" class="btn-sm btn-danger" style="display:none" onclick="window.logoutUser()">Déconnexion</button>
+  <div class="header-right">
+    <span id="netChip" class="net-badge">● En ligne</span>
+    <button id="btnInstall" class="btn-sm btn-primary" style="display:none" onclick="window.installPWA()">Installer</button>
+    <button id="btnSync" class="btn-sm btn-warn" style="display:none" onclick="window.syncQueue()">Synchroniser</button>
+    <button id="btnLogout" class="btn-sm btn-danger" style="display:none" onclick="window.logout()">Déconnexion</button>
   </div>
 </header>
 
-<div class="wrap">
+<div class="container">
   <!-- ACCUEIL -->
-  <section id="homeView" class="view-enter">
+  <section id="homeSection" class="page-anim">
     <div class="hero">
       <h2>Planning Book</h2>
-      <p>Créez vos départements, générez les plannings par l'Assistant IA et pilotez les demandes du personnel avec suivi en temps réel et mode hors ligne.</p>
-      <button id="btnConsult" class="btn-cta" onclick="window.revealRoles()">Consulter un programme</button>
+      <p>Pilotage des départements, génération des plannings par Assistant IA et suivi des demandes du personnel.</p>
+      <button id="btnStart" class="btn-cta" onclick="window.showRoles()">Consulter un programme</button>
 
-      <div id="roleChooser" class="role-cards panel-reveal" style="display:none">
-        <button class="role-tile" id="tileRH" onclick="window.pickRole('RH')">
+      <div id="roleChooser" class="role-grid open-anim" style="display:none">
+        <button class="role-btn" id="roleBtnRH" onclick="window.selectRole('RH')">
           <strong>🛡️ RH</strong>
-          <span>Code d'accès, création de départements & journal</span>
+          <span>Départements, tableau récapitulatif & notifications</span>
         </button>
-        <button class="role-tile" id="tileRESP" onclick="window.pickRole('RESPONSABLE')">
-          <strong>🧭 Responsable département</strong>
-          <span>Code d'accès, personnel, édition & Assistant IA</span>
+        <button class="role-btn" id="roleBtnCHEF" onclick="window.selectRole('CHEF')">
+          <strong>🧭 Chef de département</strong>
+          <span>Personnel, édition, Assistant IA & demandes</span>
         </button>
-        <button class="role-tile" id="tilePERS" onclick="window.pickRole('PERSONNEL')">
+        <button class="role-btn" id="roleBtnPERS" onclick="window.selectRole('PERSONNEL')">
           <strong>👤 Personnel</strong>
-          <span>Programme département, filtre & demandes</span>
+          <span>Programme, filtre, notifications & demandes</span>
         </button>
       </div>
 
       <!-- Connexion / Création Code RH -->
-      <div id="authRH" class="card auth-card panel-reveal" style="display:none">
-        <div class="card-head"><h3>Connexion RH</h3></div>
-        <div id="rhCreateZone" style="display:none;margin-bottom:14px;padding:12px;background:var(--primary-soft);border-radius:12px;border:1px solid #bfdbfe">
+      <div id="loginRHBox" class="card auth-box open-anim" style="display:none">
+        <div class="top-bar"><h3>Connexion RH</h3></div>
+        <div id="rhInitZone" style="display:none;margin-bottom:12px;padding:12px;background:var(--primary-soft);border-radius:10px;border:1px solid #bfdbfe">
           <label style="color:var(--primary-dark)">Première connexion — Créez votre code d'accès RH</label>
           <div style="display:flex;gap:8px;margin-top:6px">
-            <input id="rhInitCode" type="password" placeholder="Choisissez votre code RH..." />
-            <button class="btn-success" onclick="window.saveInitialRHCode()">Valider</button>
+            <input id="rhInitInput" type="password" placeholder="Créer mon code RH..." />
+            <button class="btn-success" onclick="window.createInitialRHCode()">Valider</button>
           </div>
         </div>
-        <label>Votre code d'accès RH</label>
-        <input id="rhPassInput" type="password" placeholder="Saisissez votre code RH" style="margin-bottom:12px" />
+        <label>Code d'accès RH</label>
+        <input id="rhCodeInput" type="password" placeholder="Entrez votre code RH" style="margin-bottom:12px" />
         <button class="btn-primary" style="width:100%" onclick="window.loginRH()">Se connecter</button>
       </div>
 
-      <!-- Connexion / Création Code Responsable -->
-      <div id="authRESPONSABLE" class="card auth-card panel-reveal" style="display:none">
-        <div class="card-head"><h3>Connexion Responsable de département</h3></div>
+      <!-- Connexion / Création Code Chef de département -->
+      <div id="loginCHEFBox" class="card auth-box open-anim" style="display:none">
+        <div class="top-bar"><h3>Connexion Chef de département</h3></div>
         <div class="grid-2" style="margin-bottom:12px">
           <div>
             <label>Nom du département</label>
-            <input id="respDeptInput" placeholder="Ex : Production" />
+            <input id="chefDeptInput" placeholder="Nom du département" />
           </div>
           <div>
             <label>Code d'accès</label>
-            <input id="respPassInput" type="password" placeholder="Votre code d'accès" />
+            <input id="chefCodeInput" type="password" placeholder="Code d'accès" />
           </div>
         </div>
-        <div id="respCreateZone" style="display:none;margin-bottom:12px;padding:12px;background:var(--warn-soft);border-radius:12px;border:1px solid #fde68a">
-          <label style="color:var(--warn)">Première connexion sur ce département — Créez votre code d'accès</label>
+        <div id="chefInitZone" style="display:none;margin-bottom:12px;padding:12px;background:var(--warn-soft);border-radius:10px;border:1px solid #fde68a">
+          <label style="color:var(--warn)">Première connexion — Créez votre code d'accès</label>
           <div style="display:flex;gap:8px;margin-top:6px">
-            <input id="respFirstCodeInput" type="password" placeholder="Définir mon code..." />
-            <button class="btn-warn" onclick="window.createFirstRespCode()">Créer et entrer</button>
+            <input id="chefInitCodeInput" type="password" placeholder="Définir mon code..." />
+            <button class="btn-warn" onclick="window.createInitialChefCode()">Créer et entrer</button>
           </div>
         </div>
-        <button class="btn-success" style="width:100%" onclick="window.loginResponsable()">Se connecter</button>
+        <button class="btn-success" style="width:100%" onclick="window.loginChef()">Se connecter</button>
       </div>
 
-      <!-- Connexion Personnel -->
-      <div id="authPERSONNEL" class="card auth-card panel-reveal" style="display:none">
-        <div class="card-head"><h3>Accès Personnel</h3></div>
+      <!-- Accès Personnel -->
+      <div id="loginPERSONNELBox" class="card auth-box open-anim" style="display:none">
+        <div class="top-bar"><h3>Accès Personnel</h3></div>
         <label>Nom de votre département</label>
-        <input id="persDeptInput" placeholder="Ex : Production" style="margin-bottom:12px" />
-        <button class="btn-primary" style="width:100%" onclick="window.openPersonnelView()">Consulter le programme</button>
+        <input id="persDeptInput" placeholder="Nom du département" style="margin-bottom:12px" />
+        <button class="btn-primary" style="width:100%" onclick="window.enterPersonnel()">Voir le programme</button>
       </div>
     </div>
   </section>
 
   <!-- ESPACE RH -->
-  <section id="rhView" class="view-enter" style="display:none">
+  <section id="rhSection" class="page-anim" style="display:none">
     <div class="card">
-      <div class="card-head">
-        <h2>🛡️ Espace Ressources Humaines</h2>
-        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input id="rhNewPassInput" type="password" placeholder="Nouveau code RH..." style="width:175px;padding:7px 11px;font-size:0.82rem" />
-          <button class="btn-sm btn-warn" onclick="window.updateRHCode()">Modifier mon code</button>
+      <div class="top-bar">
+        <h2>🛡️ Espace RH</h2>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sm btn-success" onclick="window.toggleAddDeptField()">Ajouter un département</button>
           <button class="btn-sm btn-ghost" onclick="window.print()">📄 PDF</button>
         </div>
       </div>
 
-      <div class="team-card no-print" style="margin-bottom:16px">
-        <label>Créer un département (saisissez le nom et validez)</label>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <input id="rhDeptNameInput" placeholder="Nom du département" style="flex:1;min-width:220px" />
-          <button class="btn-success" onclick="window.createDeptByRH()">Valider</button>
+      <!-- Champ caché sous "Ajouter un département" -->
+      <div id="rhAddDeptPanel" class="team-box open-anim no-print" style="display:none;margin-bottom:14px">
+        <label>Nom du département</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="rhNewDeptName" placeholder="Nom du département" style="flex:1;min-width:220px" />
+          <button class="btn-success" onclick="window.submitNewDept()">Valider</button>
         </div>
       </div>
 
-      <div class="card-head"><h3>📋 Départements & Aperçu des programmes</h3></div>
-      <div id="rhDeptsContainer"></div>
+      <!-- Notifications uniquement (modification programme par chef / décision congé ou permission) -->
+      <div id="rhNotificationsBox" class="notif-box" style="display:none"></div>
 
-      <div class="card-head" style="margin-top:20px"><h3>🕒 Journal des modifications</h3></div>
-      <div class="table-box">
+      <!-- Filtre par département + Grand tableau récapitulatif -->
+      <div class="top-bar" style="margin-top:8px">
+        <h3>📊 Récapitulatif des départements et programmes</h3>
+        <input id="rhFilterDept" placeholder="Filtrer par département..." oninput="window.renderRH()" style="max-width:240px" />
+      </div>
+
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Date / Heure</th>
               <th>Département</th>
-              <th>Auteur</th>
-              <th>Modification</th>
+              <th>Personnel</th>
+              <th>Programme</th>
+              <th>Dernière mise à jour</th>
             </tr>
           </thead>
-          <tbody id="rhAuditBody"></tbody>
+          <tbody id="rhSummaryBody"></tbody>
         </table>
+      </div>
+
+      <!-- Bouton "Changer code d'accès" en bas -->
+      <div class="footer-code-bar no-print">
+        <button class="btn-sm btn-warn" onclick="window.toggleChangeCode('rhChangeBox')">Changer code d'accès</button>
+        <div id="rhChangeBox" class="open-anim" style="display:none;margin-top:10px;max-width:360px">
+          <div style="display:flex;gap:8px">
+            <input id="rhChangeCodeVal" type="password" placeholder="Nouveau code RH..." />
+            <button class="btn-sm btn-success" onclick="window.saveNewRHCode()">Enregistrer</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ESPACE RESPONSABLE DE DEPARTEMENT -->
-  <section id="respView" class="view-enter" style="display:none">
+  <!-- ESPACE CHEF DE DEPARTEMENT -->
+  <section id="chefSection" class="page-anim" style="display:none">
     <div class="card">
-      <div class="card-head">
+      <div class="top-bar">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <h2 id="respDeptHeading">Département</h2>
-          <span id="respPendingPill" class="badge badge-warn" style="display:none">0 demande</span>
+          <h2 id="chefDeptTitle">Département</h2>
+          <span id="chefReqBadge" class="pill pill-warn" style="display:none">0 demande</span>
         </div>
-        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input id="respNewPassInput" type="password" placeholder="Nouveau code..." style="width:165px;padding:7px 11px;font-size:0.82rem" />
-          <button class="btn-sm btn-warn" onclick="window.updateRespCode()">Modifier mon code</button>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn-sm btn-ghost" onclick="window.print()">📄 PDF</button>
         </div>
       </div>
 
-      <!-- Gestion du personnel -->
-      <div class="team-card">
-        <div class="card-head"><h3>👥 Personnel du département</h3></div>
-        <div class="grid-2" style="margin-bottom:12px">
-          <div>
-            <label>Nom du membre du personnel</label>
-            <input id="respEmpNameInput" placeholder="Ex : Robert" />
-          </div>
-          <div style="display:flex;align-items:flex-end">
-            <button class="btn-primary" onclick="window.addDeptEmployee()">+ Ajouter</button>
+      <!-- Gestion du personnel : boutons inscrire/enregistrer + supprimer + recherche membre -->
+      <div class="team-box no-print">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn-sm btn-primary" onclick="window.toggleChefPanel('chefAddEmpPanel')">Inscrire / Enregistrer un membre</button>
+          <button class="btn-sm btn-danger" onclick="window.toggleChefPanel('chefDelEmpPanel')">Supprimer un membre</button>
+          <input id="chefSearchMember" placeholder="Rechercher un membre..." oninput="window.renderChef()" style="max-width:230px;padding:7px 11px;font-size:0.82rem" />
+        </div>
+
+        <div id="chefAddEmpPanel" class="open-anim" style="display:none;margin-top:8px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="chefAddEmpInput" placeholder="Nom du membre à inscrire" style="max-width:260px" />
+            <button class="btn-sm btn-success" onclick="window.addMember()">Enregistrer</button>
           </div>
         </div>
-        <div id="respEmpList" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+
+        <div id="chefDelEmpPanel" class="open-anim" style="display:none;margin-top:8px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="chefDelEmpSelect" style="max-width:260px"></select>
+            <button class="btn-sm btn-danger" onclick="window.deleteSelectedMember()">Confirmer la suppression</button>
+          </div>
+        </div>
+
+        <div id="chefMembersChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
       </div>
 
-      <!-- Édition du programme (Par équipe / Individuel) + Assistant IA -->
+      <!-- Édition d'un programme : bouton "Éditer un programme" -> "Par équipe" ou "Individuel" -->
       <div class="card">
-        <div class="card-head">
-          <h3>🗓️ Édition du programme</h3>
-          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="btnModeEquipe" class="btn-primary" onclick="window.selectEditMode('EQUIPE')">Éditer : Par équipe</button>
-            <button id="btnModeIndiv" class="btn-ghost" onclick="window.selectEditMode('INDIVIDUEL')">Éditer : Individuel</button>
+        <div class="top-bar">
+          <h3>🗓️ Programmes du département</h3>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="chefSearchProgram" placeholder="Rechercher le programme d'un membre..." oninput="window.renderChef()" style="width:240px;padding:7px 11px;font-size:0.82rem" />
+            <button class="btn-sm btn-primary" onclick="window.toggleChefPanel('editChoicePanel')">Éditer un programme</button>
           </div>
         </div>
 
-        <!-- Mode Par équipe -->
-        <div id="panelEquipe" class="panel-reveal" style="display:none">
-          <div class="grid-2" style="margin-bottom:12px">
+        <div id="editChoicePanel" class="open-anim no-print" style="display:none;margin-bottom:12px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-sm btn-primary" onclick="window.openEditMode('EQUIPE')">Par équipe</button>
+            <button class="btn-sm btn-ghost" onclick="window.openEditMode('INDIVIDUEL')">Individuel</button>
+          </div>
+        </div>
+
+        <!-- Mode Par équipe : tableau gradué en jours de la semaine qui s'étend horizontalement + "+" ajouter équipe + "×" supprimer équipe -->
+        <div id="teamEditorZone" class="open-anim" style="display:none">
+          <div class="grid-2" style="margin-bottom:10px">
             <div>
-              <label>Date de début (tableau continu en jours de la semaine)</label>
-              <input id="teamStartDate" type="date" onchange="window.renderTeamsWorkspace()" />
+              <label>Date de début (jours de la semaine)</label>
+              <input id="teamStartDate" type="date" onchange="window.renderTeamsTable()" />
             </div>
             <div>
-              <label>Nombre de jours en continu</label>
-              <select id="teamDaysCount" onchange="window.renderTeamsWorkspace()">
+              <label>Nombre de jours affichés horizontalement</label>
+              <select id="teamDaysCount" onchange="window.renderTeamsTable()">
                 <option value="7">7 jours</option>
                 <option value="14" selected>14 jours</option>
                 <option value="21">21 jours</option>
@@ -428,145 +448,162 @@
             </div>
           </div>
 
-          <div id="teamsWorkspace"></div>
+          <div id="teamsListZone"></div>
 
           <div class="no-print" style="margin-top:8px">
-            <button class="btn-sm btn-ghost" onclick="window.addTeamGroup()">+ Équipe</button>
+            <button class="btn-sm btn-primary" onclick="window.addTeam()">+</button>
           </div>
         </div>
 
-        <!-- Mode Individuel (grille par personne, sans tableau) -->
-        <div id="panelIndividuel" class="panel-reveal" style="display:none">
-          <div class="grid-2" style="margin-bottom:10px">
-            <div>
-              <label>Date de départ</label>
-              <input id="indivStartDate" type="date" onchange="window.renderIndivWorkspace()" />
-            </div>
-            <div>
-              <label>Nombre de jours par grille</label>
-              <select id="indivDaysCount" onchange="window.renderIndivWorkspace()">
-                <option value="7">7 jours</option>
-                <option value="14" selected>14 jours</option>
-                <option value="21">21 jours</option>
-              </select>
-            </div>
-          </div>
-          <div id="indivWorkspace" class="indiv-grid"></div>
+        <!-- Mode Individuel : centré sur le nom du membre -->
+        <div id="indivEditorZone" class="open-anim" style="display:none">
+          <div id="indivCardsZone" class="indiv-list"></div>
         </div>
 
-        <!-- Assistant IA (3 espaces + Exécuter) -->
-        <div class="ai-studio no-print">
-          <div class="card-head" style="margin-bottom:8px">
-            <h3 style="color:var(--primary-dark)">🤖 Assistant IA en langage naturel</h3>
+        <!-- Aperçu des programmes enregistrés -->
+        <div id="chefProgramDisplay" style="margin-top:12px"></div>
+
+        <!-- Assistant IA ("le big boss") en bas -->
+        <div class="ai-box no-print">
+          <div class="top-bar" style="margin-bottom:8px">
+            <h3 style="color:var(--primary-dark)">🤖 Assistant IA</h3>
           </div>
           <div class="grid-2" style="margin-bottom:10px">
             <div>
-              <label>1. Logique à suivre</label>
-              <textarea id="aiLogic" placeholder="Ex : Rotation de 2 matin, 2 après-midi, 2 nuits et 2 repos"></textarea>
+              <label>Logique</label>
+              <textarea id="aiLogicInput" placeholder="Logique de rotation ou règle à appliquer"></textarea>
             </div>
             <div>
-              <label>2. Rythme</label>
-              <textarea id="aiRhythm" placeholder="Ex : Matin 06h-14h, Après-midi 14h-22h, Nuit 22h-06h"></textarea>
+              <label>Rythme</label>
+              <textarea id="aiRhythmInput" placeholder="Tranches horaires / rythme"></textarea>
             </div>
           </div>
           <div>
-            <label>3. Prompt (commandes générales : génération, affectations, congés, permissions, remplacements...)</label>
-            <textarea id="aiPrompt" placeholder="Ex : Fait le programme de Robert, Kokou, Jules, Severin en prenant respectivement comme heure de départ 06h-14h, 22h-06h, 14h-22h, 06h-14h et la date d'aujourd'hui comme date de départ."></textarea>
+            <label>Prompt</label>
+            <textarea id="aiPromptInput" placeholder="Donnez votre commande ou prompt de programme à l'Assistant IA..."></textarea>
           </div>
-          <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button class="btn-success" onclick="window.runAIAssistant()">Exécuter</button>
+          <div style="margin-top:10px">
+            <button class="btn-success" onclick="window.runAI()">Exécuter</button>
           </div>
-          <div id="aiFeedback" class="ai-result-note" style="display:none"></div>
-        </div>
-
-        <!-- Tableau continu généré (mode Par équipe) -->
-        <div id="teamGeneratedTableBox" class="table-box" style="display:none">
-          <table>
-            <thead id="teamGenHead"></thead>
-            <tbody id="teamGenBody"></tbody>
-          </table>
+          <div id="aiResponseBox" class="ai-output" style="display:none"></div>
         </div>
       </div>
 
-      <!-- Demandes du personnel -->
+      <!-- Demandes de congé / permission : Accepter / Refuser -->
       <div class="card">
-        <div class="card-head"><h3>📩 Demandes de congé & permission</h3></div>
-        <div class="table-box">
+        <div class="top-bar"><h3>📩 Demandes de congé et permission</h3></div>
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Personnel</th>
                 <th>Type</th>
                 <th>Période</th>
-                <th>Durée</th>
+                <th>Jours</th>
                 <th>Statut</th>
-                <th>Décision</th>
+                <th>Action</th>
               </tr>
             </thead>
-            <tbody id="respRequestsBody"></tbody>
+            <tbody id="chefRequestsBody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Bouton "Changer code d'accès" en bas -->
+      <div class="footer-code-bar no-print">
+        <button class="btn-sm btn-warn" onclick="window.toggleChangeCode('chefChangeBox')">Changer code d'accès</button>
+        <div id="chefChangeBox" class="open-anim" style="display:none;margin-top:10px;max-width:360px">
+          <div style="display:flex;gap:8px">
+            <input id="chefChangeCodeVal" type="password" placeholder="Nouveau code..." />
+            <button class="btn-sm btn-success" onclick="window.saveNewChefCode()">Enregistrer</button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ESPACE PERSONNEL -->
-  <section id="persView" class="view-enter" style="display:none">
+  <section id="persSection" class="page-anim" style="display:none">
     <div class="card">
-      <div class="card-head">
+      <div class="top-bar">
         <div>
-          <h2 id="persDeptHeading">Programme collectif</h2>
-          <small id="persSyncNotice" style="display:block;color:var(--primary);font-weight:700;margin-top:3px"></small>
+          <h2 id="persDeptTitle">Département</h2>
+          <small id="persModifNotif" style="display:block;color:var(--primary);font-weight:700;margin-top:3px"></small>
         </div>
         <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input id="persSearchInput" placeholder="Filtrer par mon nom..." oninput="window.renderPersonnelSpace()" style="width:210px" />
+          <input id="persSearchProg" placeholder="Rechercher mon programme..." oninput="window.renderPersonnel()" style="width:220px" />
           <button class="btn-sm btn-ghost" onclick="window.print()">📄 PDF</button>
         </div>
       </div>
 
-      <div id="persTableBox" class="table-box">
+      <div id="persProgramTableWrap" class="table-wrap">
         <table>
-          <thead id="persTableHead"></thead>
-          <tbody id="persTableBody"></tbody>
+          <thead id="persHead"></thead>
+          <tbody id="persBody"></tbody>
         </table>
       </div>
 
-      <div id="persIndivBox" class="indiv-grid" style="display:none"></div>
+      <div id="persIndivCardsWrap" class="indiv-list" style="display:none"></div>
     </div>
 
+    <!-- Demande de congé ou permission -->
     <div class="card no-print">
-      <div class="card-head"><h3>📝 Demander un congé ou une permission</h3></div>
-      <div class="grid-2" style="margin-bottom:10px">
-        <div>
-          <label>Votre nom</label>
-          <input id="persDemandName" placeholder="Votre nom" />
+      <div class="top-bar">
+        <h3>📝 Demande de congé ou permission</h3>
+        <button class="btn-sm btn-primary" onclick="window.toggleChefPanel('persDemandForm')">Faire une demande</button>
+      </div>
+
+      <div id="persDemandForm" class="open-anim" style="display:none">
+        <div class="grid-2" style="margin-bottom:10px">
+          <div>
+            <label>Votre nom</label>
+            <input id="persReqName" placeholder="Votre nom" />
+          </div>
+          <div>
+            <label>Type</label>
+            <select id="persReqType">
+              <option value="CONGE">Congé</option>
+              <option value="PERMISSION">Permission</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label>Type de demande</label>
-          <select id="persDemandType">
-            <option value="CONGE">Congé</option>
-            <option value="PERMISSION">Permission</option>
-          </select>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div>
+            <label>Date de début</label>
+            <input id="persReqStart" type="date" onchange="window.calcReqDays()" />
+          </div>
+          <div>
+            <label>Date de fin</label>
+            <input id="persReqEnd" type="date" onchange="window.calcReqDays()" />
+          </div>
+        </div>
+        <div style="margin-bottom:12px;font-size:0.88rem;font-weight:800;color:var(--primary)">
+          Nombre de jours : <span id="persReqDaysCount">1 jour</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-success" onclick="window.savePersonnelDemand()">Valider</button>
+          <button id="btnCancelPersReq" class="btn-danger" style="display:none" onclick="window.cancelPersonnelDemand()">Annuler</button>
         </div>
       </div>
-      <div class="grid-2" style="margin-bottom:10px">
-        <div>
-          <label>Date de début</label>
-          <input id="persDemandStart" type="date" onchange="window.updateDemandDays()" />
-        </div>
-        <div>
-          <label>Date de fin</label>
-          <input id="persDemandEnd" type="date" onchange="window.updateDemandDays()" />
-        </div>
+
+      <div id="persDemandNotif" style="margin-top:12px;font-size:0.85rem;font-weight:700"></div>
+
+      <!-- Liste des demandes du personnel : modifiable tant qu'en attente -->
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Type</th>
+              <th>Période</th>
+              <th>Jours</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="persDemandsBody"></tbody>
+        </table>
       </div>
-      <div style="margin-bottom:12px;font-size:0.88rem;font-weight:800;color:var(--primary)">
-        Nombre de jours calculés : <span id="persDaysValue">1 jour</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button id="btnValidateDemand" class="btn-success" onclick="window.submitDemand()">Valider</button>
-        <button id="btnRedoDemand" class="btn-ghost" style="display:none" onclick="window.cancelAndRedoDemand()">Annuler et refaire</button>
-      </div>
-      <div id="persDemandStatus" style="margin-top:10px;font-size:0.85rem;font-weight:700"></div>
     </div>
   </section>
 </div>
@@ -589,58 +626,45 @@
     enableIndexedDbPersistence
   } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-  // ================= CONFIGURATION PWA INSTALLABLE =================
-  (function initPWA() {
-    const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><rect x="28" y="34" width="136" height="124" rx="20" fill="#1d4ed8"/><text x="96" y="114" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="58" font-weight="900">PB</text></svg>`);
-    const manifestObj = {
+  // ================= PWA & HORS LIGNE =================
+  (function setupPWA() {
+    const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><rect x="28" y="34" width="136" height="124" rx="20" fill="#1d4ed8"/><text x="96" y="114" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="58" font-weight="900">PB</text></svg>`);
+    const manifest = {
       name: "Planning Book",
       short_name: "Planning Book",
       start_url: ".",
       display: "standalone",
       background_color: "#eef2f6",
       theme_color: "#0f172a",
-      icons: [{ src: `data:image/svg+xml,${iconSvg}`, sizes: "192x192", type: "image/svg+xml", purpose: "any" }]
+      icons: [{ src: `data:image/svg+xml,${svg}`, sizes: "192x192", type: "image/svg+xml", purpose: "any" }]
     };
-    const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-    document.getElementById("pwaManifestLink").href = URL.createObjectURL(blob);
+    document.getElementById("pwaManifestLink").href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
 
     if ("serviceWorker" in navigator) {
-      const swCode = `
-        const CACHE_NAME = "planning-book-pwa-v1";
-        self.addEventListener("install", e => {
-          e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(["./"]).catch(() => {})));
-          self.skipWaiting();
-        });
-        self.addEventListener("activate", e => {
-          e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))));
-          self.clients.claim();
-        });
-        self.addEventListener("fetch", e => {
-          if (e.request.method !== "GET") return;
-          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-        });
+      const sw = `
+        const C = "planning-book-v3";
+        self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(["./"]).catch(() => {}))); self.skipWaiting(); });
+        self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
+        self.addEventListener("fetch", e => { if (e.request.method === "GET") e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });
       `;
-      const swBlob = new Blob([swCode], { type: "application/javascript" });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: "application/javascript" }))).catch(() => {});
     }
 
-    let deferredPrompt = null;
+    let promptEv = null;
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById("btnInstallApp").style.display = "inline-flex";
+      promptEv = e;
+      document.getElementById("btnInstall").style.display = "inline-flex";
     });
-
-    window.triggerPWAInstall = async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById("btnInstallApp").style.display = "none";
+    window.installPWA = async () => {
+      if (!promptEv) return;
+      promptEv.prompt();
+      await promptEv.userChoice;
+      promptEv = null;
+      document.getElementById("btnInstall").style.display = "none";
     };
   })();
 
-  // ================= FIREBASE FIRESTORE =================
   const firebaseConfig = {
     apiKey: "AIzaSyA35nVTQ0tz5uK21m9KUH6lKVYypR9Sbj8",
     authDomain: "planning-book.firebaseapp.com",
@@ -654,77 +678,63 @@
   const db = getFirestore(app);
   enableIndexedDbPersistence(db).catch(() => {});
 
-  const QUEUE_KEY = "PLANNING_BOOK_OFFLINE_QUEUE_V2";
-  const WEEKDAYS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+  const QUEUE_KEY = "PB_QUEUE_V3";
+  const DAYS_FR = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 
   const STATE = {
     role: null,
     deptId: null,
     editMode: "EQUIPE",
+    editingReqId: null,
     departements: [],
     personnel: [],
     schedules: [],
     requests: [],
-    logs: [],
+    notifications: [],
     teams: [],
-    lastReqId: null,
     unsubs: []
   };
 
-  function todayIso() {
-    const dt = new Date();
-    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  function isoToday() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
-
-  function shiftIsoDate(iso, delta) {
+  function addIsoDays(iso, n) {
     const p = iso.split("-").map(Number);
-    const dt = new Date(p[0], p[1] - 1, p[2] + delta);
-    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    const d = new Date(p[0], p[1] - 1, p[2] + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
-
-  function fmtDay(iso) {
+  function fmtDate(iso) {
     const p = iso.split("-").map(Number);
-    const dt = new Date(p[0], p[1] - 1, p[2]);
-    return `${WEEKDAYS[dt.getDay()]} ${String(p[2]).padStart(2, "0")}/${String(p[1]).padStart(2, "0")}`;
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    return `${DAYS_FR[d.getDay()]} ${String(p[2]).padStart(2, "0")}/${String(p[1]).padStart(2, "0")}`;
   }
-
-  function calcInclusiveDays(dStart, dEnd) {
-    if (!dStart) return 0;
-    const end = dEnd || dStart;
-    const a = dStart.split("-").map(Number);
+  function daysBetweenInclusive(s, e) {
+    if (!s) return 0;
+    const end = e || s;
+    const a = s.split("-").map(Number);
     const b = end.split("-").map(Number);
-    const n = Math.floor((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000) + 1;
-    return n > 0 ? n : 1;
+    const diff = Math.floor((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000) + 1;
+    return diff > 0 ? diff : 1;
   }
 
-  function toast(msg, err = false) {
+  function showToast(msg, isErr = false) {
     const el = document.getElementById("toast");
     el.textContent = msg;
-    el.style.background = err ? "#991b1b" : "#0f172a";
+    el.style.background = isErr ? "#991b1b" : "#0f172a";
     el.style.display = "block";
-    clearTimeout(window._toastT);
-    window._toastT = setTimeout(() => { el.style.display = "none"; }, 3800);
+    clearTimeout(window._t);
+    window._t = setTimeout(() => { el.style.display = "none"; }, 3800);
   }
 
-  // ================= MODE HORS LIGNE =================
-  function getQueue() {
-    try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; }
-  }
-  function saveQueue(q) {
-    localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
-    refreshNetBadge();
-  }
-  function pushQueue(item) {
-    const q = getQueue();
-    q.push(item);
-    saveQueue(q);
-    toast("Hors ligne : action mise en file d'attente pour synchronisation.");
-  }
+  function readQ() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; } }
+  function writeQ(q) { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); updateNetBadge(); }
+  function pushQ(op) { const q = readQ(); q.push(op); writeQ(q); showToast("Hors ligne : enregistré pour synchronisation."); }
 
-  function refreshNetBadge() {
+  function updateNetBadge() {
     const chip = document.getElementById("netChip");
-    const btn = document.getElementById("btnSyncQueue");
-    const q = getQueue();
+    const btn = document.getElementById("btnSync");
+    const q = readQ();
     if (navigator.onLine) {
       chip.textContent = "● En ligne";
       chip.classList.remove("offline");
@@ -737,404 +747,351 @@
     }
   }
 
-  window.syncOfflineQueue = async () => {
-    const q = getQueue();
+  window.syncQueue = async () => {
+    const q = readQ();
     if (!q.length || !navigator.onLine) return;
-    const left = [];
-    for (const op of q) {
+    const rem = [];
+    for (const item of q) {
       try {
-        if (op.op === "add") await addDoc(collection(db, op.col), op.data);
-        else if (op.op === "set") await setDoc(doc(db, op.col, op.id), op.data, { merge: true });
-        else if (op.op === "upd") await updateDoc(doc(db, op.col, op.id), op.data);
-        else if (op.op === "del") await deleteDoc(doc(db, op.col, op.id));
-      } catch (e) { left.push(op); }
+        if (item.t === "add") await addDoc(collection(db, item.c), item.d);
+        else if (item.t === "set") await setDoc(doc(db, item.c, item.id), item.d, { merge: true });
+        else if (item.t === "upd") await updateDoc(doc(db, item.c, item.id), item.d);
+        else if (item.t === "del") await deleteDoc(doc(db, item.c, item.id));
+      } catch (e) { rem.push(item); }
     }
-    saveQueue(left);
-    toast(left.length ? "Certaines actions n'ont pas pu être synchronisées." : "Synchronisation complète effectuée.");
+    writeQ(rem);
+    showToast(rem.length ? "Synchronisation partielle." : "Synchronisé.");
   };
 
-  window.addEventListener("online", () => { refreshNetBadge(); if (getQueue().length) window.syncOfflineQueue(); });
-  window.addEventListener("offline", refreshNetBadge);
+  window.addEventListener("online", () => { updateNetBadge(); if (readQ().length) window.syncQueue(); });
+  window.addEventListener("offline", updateNetBadge);
 
-  async function dbAdd(col, data) {
-    if (!navigator.onLine) { pushQueue({ op: "add", col, data }); return null; }
-    return await addDoc(collection(db, col), data);
-  }
-  async function dbSet(col, id, data) {
-    if (!navigator.onLine) { pushQueue({ op: "set", col, id, data }); return; }
-    await setDoc(doc(db, col, id), data, { merge: true });
-  }
-  async function dbUpd(col, id, data) {
-    if (!navigator.onLine) { pushQueue({ op: "upd", col, id, data }); return; }
-    await updateDoc(doc(db, col, id), data);
-  }
-  async function dbDel(col, id) {
-    if (!navigator.onLine) { pushQueue({ op: "del", col, id }); return; }
-    await deleteDoc(doc(db, col, id));
-  }
+  async function dbAdd(c, d) { if (!navigator.onLine) { pushQ({ t: "add", c, d }); return null; } return await addDoc(collection(db, c), d); }
+  async function dbSet(c, id, d) { if (!navigator.onLine) { pushQ({ t: "set", c, id, d }); return; } await setDoc(doc(db, c, id), d, { merge: true }); }
+  async function dbUpd(c, id, d) { if (!navigator.onLine) { pushQ({ t: "upd", c, id, d }); return; } await updateDoc(doc(db, c, id), d); }
+  async function dbDel(c, id) { if (!navigator.onLine) { pushQ({ t: "del", c, id }); return; } await deleteDoc(doc(db, c, id)); }
 
-  async function recordAudit(dId, dName, author, action) {
-    await dbAdd("audit_logs", {
-      deptId: dId || "",
-      deptName: dName || "",
-      auteur: author,
-      action,
+  async function sendNotif(target, deptId, deptName, text) {
+    await dbAdd("notifications", {
+      target, // "RH" ou "PERSONNEL"
+      deptId: deptId || "",
+      deptName: deptName || "",
+      text,
       createdAt: new Date().toISOString()
     });
   }
 
-  // ================= LISTENERS TEMPS RÉEL =================
-  function detachAll() {
-    STATE.unsubs.forEach(fn => { try { fn(); } catch (e) {} });
-    STATE.unsubs = [];
-  }
-
-  function attachAll() {
-    detachAll();
+  function clearSubs() { STATE.unsubs.forEach(u => { try { u(); } catch (e) {} }); STATE.unsubs = []; }
+  function bindSubs() {
+    clearSubs();
     STATE.unsubs.push(
-      onSnapshot(collection(db, "departements"), s => {
-        STATE.departements = s.docs.map(d => ({ id: d.id, ...d.data() }));
-        redrawActiveView();
-      }),
-      onSnapshot(collection(db, "personnel"), s => {
-        STATE.personnel = s.docs.map(d => ({ id: d.id, ...d.data() }));
-        redrawActiveView();
-      }),
-      onSnapshot(collection(db, "schedules"), s => {
-        STATE.schedules = s.docs.map(d => ({ id: d.id, ...d.data() }));
-        redrawActiveView();
-      }),
+      onSnapshot(collection(db, "departements"), s => { STATE.departements = s.docs.map(d => ({ id: d.id, ...d.data() })); refreshView(); }),
+      onSnapshot(collection(db, "personnel"), s => { STATE.personnel = s.docs.map(d => ({ id: d.id, ...d.data() })); refreshView(); }),
+      onSnapshot(collection(db, "schedules"), s => { STATE.schedules = s.docs.map(d => ({ id: d.id, ...d.data() })); refreshView(); }),
       onSnapshot(collection(db, "leave_requests"), s => {
-        STATE.requests = s.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        redrawActiveView();
+        STATE.requests = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        refreshView();
       }),
-      onSnapshot(collection(db, "audit_logs"), s => {
-        STATE.logs = s.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        redrawActiveView();
+      onSnapshot(collection(db, "notifications"), s => {
+        STATE.notifications = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        refreshView();
       })
     );
   }
 
-  function redrawActiveView() {
-    if (STATE.role === "RH") drawRH();
-    else if (STATE.role === "RESPONSABLE") drawResponsable();
-    else if (STATE.role === "PERSONNEL") window.renderPersonnelSpace();
+  function refreshView() {
+    if (STATE.role === "RH") window.renderRH();
+    else if (STATE.role === "CHEF") window.renderChef();
+    else if (STATE.role === "PERSONNEL") window.renderPersonnel();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const t = todayIso();
-    ["teamStartDate", "indivStartDate", "persDemandStart", "persDemandEnd"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = t;
-    });
-    window.updateDemandDays();
-    refreshNetBadge();
+    const t = isoToday();
+    ["teamStartDate", "persReqStart", "persReqEnd"].forEach(id => { const el = document.getElementById(id); if (el) el.value = t; });
+    window.calcReqDays();
+    updateNetBadge();
   });
 
-  // ================= ACCUEIL, CONNEXIONS & DÉCONNEXION =================
-  window.revealRoles = () => {
-    document.getElementById("btnConsult").style.display = "none";
+  // ================= ACCUEIL & CONNEXIONS =================
+  window.showRoles = () => {
+    document.getElementById("btnStart").style.display = "none";
     document.getElementById("roleChooser").style.display = "grid";
   };
 
-  window.pickRole = async (role) => {
-    ["RH", "RESPONSABLE", "PERSONNEL"].forEach(r => {
-      document.getElementById("auth" + r).style.display = r === role ? "block" : "none";
-      const tile = document.getElementById(r === "RH" ? "tileRH" : (r === "RESPONSABLE" ? "tileRESP" : "tilePERS"));
-      if (tile) tile.classList.toggle("selected", r === role);
+  window.selectRole = async (role) => {
+    ["RH", "CHEF", "PERSONNEL"].forEach(r => {
+      document.getElementById("login" + r + "Box").style.display = r === role ? "block" : "none";
+      const btn = document.getElementById(r === "RH" ? "roleBtnRH" : (r === "CHEF" ? "roleBtnCHEF" : "roleBtnPERS"));
+      if (btn) btn.classList.toggle("active", r === role);
     });
-    document.getElementById("respCreateZone").style.display = "none";
-
+    document.getElementById("chefInitZone").style.display = "none";
     if (role === "RH") {
       try {
         const snap = await getDoc(doc(db, "settings", "rh_access"));
-        document.getElementById("rhCreateZone").style.display = (snap.exists() && snap.data().code) ? "none" : "block";
-      } catch (e) {
-        document.getElementById("rhCreateZone").style.display = "block";
-      }
+        document.getElementById("rhInitZone").style.display = (snap.exists() && snap.data().code) ? "none" : "block";
+      } catch (e) { document.getElementById("rhInitZone").style.display = "block"; }
     }
   };
 
-  function showView(role, subtitle) {
+  function openSection(role, sub) {
     STATE.role = role;
-    document.getElementById("homeView").style.display = "none";
-    document.getElementById("rhView").style.display = role === "RH" ? "block" : "none";
-    document.getElementById("respView").style.display = role === "RESPONSABLE" ? "block" : "none";
-    document.getElementById("persView").style.display = role === "PERSONNEL" ? "block" : "none";
+    document.getElementById("homeSection").style.display = "none";
+    document.getElementById("rhSection").style.display = role === "RH" ? "block" : "none";
+    document.getElementById("chefSection").style.display = role === "CHEF" ? "block" : "none";
+    document.getElementById("persSection").style.display = role === "PERSONNEL" ? "block" : "none";
     document.getElementById("btnLogout").style.display = "inline-flex";
-    document.getElementById("headerSub").textContent = subtitle;
-    attachAll();
+    document.getElementById("headerSub").textContent = sub;
+    bindSubs();
   }
 
-  window.logoutUser = () => {
-    detachAll();
+  window.logout = () => {
+    clearSubs();
     STATE.role = null;
     STATE.deptId = null;
     STATE.teams = [];
-    ["rhPassInput", "respPassInput", "persDeptInput"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = "";
-    });
-    ["homeView", "rhView", "respView", "persView"].forEach(id => {
-      document.getElementById(id).style.display = id === "homeView" ? "block" : "none";
-    });
+    ["rhCodeInput", "chefCodeInput", "persDeptInput"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+    ["homeSection", "rhSection", "chefSection", "persSection"].forEach(id => { document.getElementById(id).style.display = id === "homeSection" ? "block" : "none"; });
     document.getElementById("btnLogout").style.display = "none";
-    document.getElementById("headerSub").textContent = "Application de gestion des plannings";
-    toast("Vous êtes déconnecté.");
+    document.getElementById("headerSub").textContent = "Gestion des plannings";
+    showToast("Déconnecté.");
   };
 
-  async function lookupDepartment(rawName) {
-    const norm = String(rawName || "").trim().toLowerCase();
-    if (!norm) return null;
+  async function findDept(name) {
+    const target = String(name || "").trim().toLowerCase();
+    if (!target) return null;
     const snap = await getDocs(collection(db, "departements"));
-    return snap.docs.map(d => ({ id: d.id, ...d.data() }))
-      .find(d => String(d.nom || "").trim().toLowerCase() === norm) || null;
+    return snap.docs.map(d => ({ id: d.id, ...d.data() })).find(d => String(d.nom || "").trim().toLowerCase() === target) || null;
   }
 
-  window.saveInitialRHCode = async () => {
-    const code = String(document.getElementById("rhInitCode").value || "").trim();
-    if (!code) return toast("Saisissez votre code RH.", true);
-    await dbSet("settings", "rh_access", { code, updatedAt: new Date().toISOString() });
-    document.getElementById("rhCreateZone").style.display = "none";
-    document.getElementById("rhPassInput").value = code;
-    toast("Code RH créé.");
+  window.createInitialRHCode = async () => {
+    const code = String(document.getElementById("rhInitInput").value || "").trim();
+    if (!code) return showToast("Saisissez votre code RH.", true);
+    await dbSet("settings", "rh_access", { code });
+    document.getElementById("rhInitZone").style.display = "none";
+    document.getElementById("rhCodeInput").value = code;
+    showToast("Code RH enregistré.");
   };
 
   window.loginRH = async () => {
-    const code = String(document.getElementById("rhPassInput").value || "").trim();
-    if (!code) return toast("Saisissez votre code RH.", true);
+    const code = String(document.getElementById("rhCodeInput").value || "").trim();
+    if (!code) return showToast("Entrez votre code RH.", true);
     const snap = await getDoc(doc(db, "settings", "rh_access"));
-    if (!snap.exists() || !snap.data().code) {
-      document.getElementById("rhCreateZone").style.display = "block";
-      return toast("Créez d'abord votre code RH.", true);
-    }
-    if (String(snap.data().code).trim() !== code) return toast("Code RH incorrect.", true);
-    showView("RH", "Espace Ressources Humaines");
+    if (!snap.exists() || !snap.data().code) { document.getElementById("rhInitZone").style.display = "block"; return showToast("Créez d'abord votre code RH.", true); }
+    if (String(snap.data().code).trim() !== code) return showToast("Code RH incorrect.", true);
+    openSection("RH", "Espace RH");
   };
 
-  window.updateRHCode = async () => {
-    const next = String(document.getElementById("rhNewPassInput").value || "").trim();
-    if (!next) return toast("Saisissez votre nouveau code RH.", true);
-    await dbSet("settings", "rh_access", { code: next, updatedAt: new Date().toISOString() });
-    document.getElementById("rhNewPassInput").value = "";
-    await recordAudit("", "GLOBAL", "RH", "Modification du code RH");
-    toast("Code RH modifié.");
+  window.toggleChangeCode = (boxId) => {
+    const el = document.getElementById(boxId);
+    el.style.display = el.style.display === "none" ? "block" : "none";
   };
 
-  window.loginResponsable = async () => {
-    const dName = document.getElementById("respDeptInput").value;
-    const pass = String(document.getElementById("respPassInput").value || "").trim();
-    if (!String(dName || "").trim()) return toast("Saisissez le nom du département.", true);
+  window.saveNewRHCode = async () => {
+    const next = String(document.getElementById("rhChangeCodeVal").value || "").trim();
+    if (!next) return showToast("Entrez le nouveau code.", true);
+    await dbSet("settings", "rh_access", { code: next });
+    document.getElementById("rhChangeCodeVal").value = "";
+    document.getElementById("rhChangeBox").style.display = "none";
+    showToast("Code RH mis à jour.");
+  };
 
-    const dept = await lookupDepartment(dName);
-    if (!dept) return toast("Ce département n'existe pas. Il doit être créé par les RH.", true);
-
-    if (!dept.chefCode) {
-      document.getElementById("respCreateZone").style.display = "block";
-      return toast("Première connexion : créez votre code d'accès ci-dessous.");
-    }
-    if (String(dept.chefCode).trim() !== pass) return toast("Code d'accès incorrect.", true);
-
+  window.loginChef = async () => {
+    const dName = document.getElementById("chefDeptInput").value;
+    const code = String(document.getElementById("chefCodeInput").value || "").trim();
+    if (!String(dName || "").trim()) return showToast("Saisissez le nom du département.", true);
+    const dept = await findDept(dName);
+    if (!dept) return showToast("Ce département n'existe pas. Il doit être créé par les RH.", true);
+    if (!dept.chefCode) { document.getElementById("chefInitZone").style.display = "block"; return showToast("Première connexion : créez votre code."); }
+    if (String(dept.chefCode).trim() !== code) return showToast("Code d'accès incorrect.", true);
     STATE.deptId = dept.id;
-    showView("RESPONSABLE", `Responsable • ${dept.nom}`);
+    openSection("CHEF", `Chef • ${dept.nom}`);
   };
 
-  window.createFirstRespCode = async () => {
-    const dName = document.getElementById("respDeptInput").value;
-    const code = String(document.getElementById("respFirstCodeInput").value || "").trim();
-    if (!code) return toast("Saisissez un code d'accès.", true);
-
-    const dept = await lookupDepartment(dName);
-    if (!dept) return toast("Ce département n'existe pas.", true);
-
+  window.createInitialChefCode = async () => {
+    const dName = document.getElementById("chefDeptInput").value;
+    const code = String(document.getElementById("chefInitCodeInput").value || "").trim();
+    if (!code) return showToast("Saisissez un code.", true);
+    const dept = await findDept(dName);
+    if (!dept) return showToast("Département introuvable.", true);
     await dbUpd("departements", dept.id, { chefCode: code });
-    await recordAudit(dept.id, dept.nom, "Responsable", "Création du code d'accès responsable");
     STATE.deptId = dept.id;
-    showView("RESPONSABLE", `Responsable • ${dept.nom}`);
-    toast("Code d'accès créé.");
+    openSection("CHEF", `Chef • ${dept.nom}`);
+    showToast("Code créé.");
   };
 
-  window.updateRespCode = async () => {
-    const dept = activeDept();
-    const next = String(document.getElementById("respNewPassInput").value || "").trim();
-    if (!dept || !next) return toast("Saisissez votre nouveau code.", true);
+  window.saveNewChefCode = async () => {
+    const dept = curDept();
+    const next = String(document.getElementById("chefChangeCodeVal").value || "").trim();
+    if (!dept || !next) return showToast("Saisissez le nouveau code.", true);
     await dbUpd("departements", dept.id, { chefCode: next });
-    document.getElementById("respNewPassInput").value = "";
-    await recordAudit(dept.id, dept.nom, "Responsable", "Modification du code d'accès responsable");
-    toast("Code responsable modifié.");
+    document.getElementById("chefChangeCodeVal").value = "";
+    document.getElementById("chefChangeBox").style.display = "none";
+    showToast("Code modifié.");
   };
 
-  window.openPersonnelView = async () => {
+  window.enterPersonnel = async () => {
     const dName = document.getElementById("persDeptInput").value;
-    if (!String(dName || "").trim()) return toast("Saisissez le nom de votre département.", true);
-
-    const dept = await lookupDepartment(dName);
-    if (!dept) return toast("Ce département n'existe pas. Il doit être créé par les RH.", true);
-
+    if (!String(dName || "").trim()) return showToast("Saisissez le nom de votre département.", true);
+    const dept = await findDept(dName);
+    if (!dept) return showToast("Ce département n'existe pas. Il doit être créé par les RH.", true);
     STATE.deptId = dept.id;
-    showView("PERSONNEL", `Personnel • ${dept.nom}`);
+    openSection("PERSONNEL", `Personnel • ${dept.nom}`);
   };
 
   // ================= ESPACE RH =================
-  window.createDeptByRH = async () => {
-    const nom = String(document.getElementById("rhDeptNameInput").value || "").trim();
-    if (!nom) return toast("Saisissez le nom du département.", true);
-    const exists = STATE.departements.some(d => String(d.nom || "").trim().toLowerCase() === nom.toLowerCase());
-    if (exists) return toast("Ce département existe déjà.", true);
-
-    const ref = await dbAdd("departements", { nom, chefCode: "", createdAt: new Date().toISOString() });
-    await recordAudit(ref ? ref.id : "", nom, "RH", `Création du département "${nom}"`);
-    document.getElementById("rhDeptNameInput").value = "";
-    toast(`Département "${nom}" créé.`);
+  window.toggleAddDeptField = () => {
+    const el = document.getElementById("rhAddDeptPanel");
+    el.style.display = el.style.display === "none" ? "block" : "none";
   };
 
-  function drawRH() {
-    document.getElementById("rhDeptsContainer").innerHTML = STATE.departements.map(d => {
-      const count = STATE.personnel.filter(p => p.deptId === d.id).length;
+  window.submitNewDept = async () => {
+    const nom = String(document.getElementById("rhNewDeptName").value || "").trim();
+    if (!nom) return showToast("Saisissez le nom du département.", true);
+    if (STATE.departements.some(d => String(d.nom || "").trim().toLowerCase() === nom.toLowerCase())) {
+      return showToast("Ce département existe déjà.", true);
+    }
+    await dbAdd("departements", { nom, chefCode: "", createdAt: new Date().toISOString() });
+    document.getElementById("rhNewDeptName").value = "";
+    document.getElementById("rhAddDeptPanel").style.display = "none";
+    showToast(`Département "${nom}" ajouté.`);
+  };
+
+  window.renderRH = () => {
+    const filter = String(document.getElementById("rhFilterDept").value || "").trim().toLowerCase();
+
+    const rhNotifs = STATE.notifications.filter(n => n.target === "RH").slice(0, 6);
+    const nBox = document.getElementById("rhNotificationsBox");
+    if (rhNotifs.length) {
+      nBox.style.display = "block";
+      nBox.innerHTML = rhNotifs.map(n => `<div class="notif-item">🔔 ${n.text}</div>`).join("");
+    } else {
+      nBox.style.display = "none";
+    }
+
+    const depts = STATE.departements.filter(d => !filter || String(d.nom || "").toLowerCase().includes(filter));
+    document.getElementById("rhSummaryBody").innerHTML = depts.map(d => {
+      const emps = STATE.personnel.filter(p => p.deptId === d.id);
       const sc = STATE.schedules.find(s => s.deptId === d.id);
+      const progSummary = (sc && sc.rows && sc.rows.length)
+        ? sc.rows.map(r => `${r.nom}: ${(r.slots || []).slice(0, 5).map(s => s.label).join(" · ")}`).join(" | ")
+        : "Aucun programme créé par le chef";
       return `
-        <div class="team-card">
-          <b>${d.nom}</b> <span class="badge badge-ok" style="margin-left:6px">${count} personne(s)</span>
-          <div style="font-size:0.8rem;color:var(--muted);margin-top:5px">
-            ${sc ? `Programme généré (${sc.mode}) • Mis à jour le ${String(sc.updatedAt || "").slice(0, 16).replace("T", " ")}` : "Aucun programme généré"}
-          </div>
-        </div>
+        <tr>
+          <td><b>${d.nom}</b></td>
+          <td>${emps.map(e => e.nom).join(", ") || "—"}</td>
+          <td style="white-space:normal;min-width:260px">${progSummary}</td>
+          <td>${sc && sc.updatedAt ? String(sc.updatedAt).slice(0, 16).replace("T", " ") : "—"}</td>
+        </tr>
       `;
-    }).join("") || '<p style="color:var(--muted);font-size:0.85rem">Aucun département créé pour le moment.</p>';
+    }).join("") || '<tr><td colspan="4" style="color:var(--muted)">Aucun département.</td></tr>';
+  };
 
-    document.getElementById("rhAuditBody").innerHTML = STATE.logs.slice(0, 50).map(l => `
-      <tr>
-        <td>${String(l.createdAt || "").slice(0, 19).replace("T", " ")}</td>
-        <td><b>${l.deptName || "—"}</b></td>
-        <td>${l.auteur || ""}</td>
-        <td>${l.action || ""}</td>
-      </tr>
-    `).join("") || '<tr><td colspan="4" style="color:var(--muted)">Aucune modification enregistrée.</td></tr>';
-  }
+  // ================= ESPACE CHEF DE DEPARTEMENT =================
+  function curDept() { return STATE.departements.find(d => d.id === STATE.deptId) || null; }
 
-  // ================= ESPACE RESPONSABLE =================
-  function activeDept() {
-    return STATE.departements.find(d => d.id === STATE.deptId) || null;
-  }
+  window.toggleChefPanel = (id) => {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === "none" ? "block" : "none";
+  };
 
-  function drawResponsable() {
-    const dept = activeDept();
+  window.renderChef = () => {
+    const dept = curDept();
     if (!dept) return;
-    document.getElementById("respDeptHeading").textContent = `Département : ${dept.nom}`;
+    document.getElementById("chefDeptTitle").textContent = `Département : ${dept.nom}`;
 
     const pending = STATE.requests.filter(r => r.deptId === dept.id && r.statut === "EN_ATTENTE");
-    const pill = document.getElementById("respPendingPill");
-    pill.style.display = pending.length ? "inline-flex" : "none";
-    if (pending.length) pill.textContent = `${pending.length} demande(s) en attente`;
+    const badge = document.getElementById("chefReqBadge");
+    badge.style.display = pending.length ? "inline-flex" : "none";
+    if (pending.length) badge.textContent = `${pending.length} demande(s)`;
 
-    const emps = STATE.personnel.filter(p => p.deptId === dept.id);
-    document.getElementById("respEmpList").innerHTML = emps.map(e => `
-      <span class="badge badge-ok" style="padding:6px 11px;font-size:0.8rem">
-        ${e.nom}
-        <button class="btn-sm btn-danger" style="padding:2px 6px;margin-left:6px" onclick="window.removeDeptEmployee('${e.id}','${String(e.nom).replace(/'/g, "\\'")}')">✕</button>
-      </span>
-    `).join("") || '<span style="color:var(--muted);font-size:0.82rem">Ajoutez les membres de votre département.</span>';
+    const qMember = String(document.getElementById("chefSearchMember").value || "").trim().toLowerCase();
+    const allEmps = STATE.personnel.filter(p => p.deptId === dept.id);
+    const shownEmps = allEmps.filter(e => !qMember || String(e.nom || "").toLowerCase().includes(qMember));
 
-    if (!STATE.teams.length) {
-      STATE.teams = [{ nom: "Équipe A", membres: [], cloturee: false }];
+    document.getElementById("chefMembersChips").innerHTML = shownEmps.map(e => `<span class="pill pill-ok">${e.nom}</span>`).join("") || '<span style="color:var(--muted);font-size:0.82rem">Aucun membre.</span>';
+    document.getElementById("chefDelEmpSelect").innerHTML = allEmps.map(e => `<option value="${e.id}">${e.nom}</option>`).join("") || '<option value="">Aucun membre</option>';
+
+    if (!STATE.teams.length) STATE.teams = [{ nom: "Équipe A", membres: [] }];
+    if (STATE.editMode === "EQUIPE" && document.getElementById("teamEditorZone").style.display !== "none") {
+      window.renderTeamsTable();
+    }
+    if (STATE.editMode === "INDIVIDUEL" && document.getElementById("indivEditorZone").style.display !== "none") {
+      renderIndivCards(dept, allEmps);
     }
 
-    const sc = STATE.schedules.find(s => s.deptId === dept.id);
-    if (sc && sc.logicText && !document.getElementById("aiLogic").value) {
-      document.getElementById("aiLogic").value = sc.logicText;
-    }
-    if (sc && sc.rhythmText && !document.getElementById("aiRhythm").value) {
-      document.getElementById("aiRhythm").value = sc.rhythmText;
-    }
+    renderChefProgramView(dept);
+    renderChefRequests(dept);
+  };
 
-    document.getElementById("btnModeEquipe").className = STATE.editMode === "EQUIPE" ? "btn-primary" : "btn-ghost";
-    document.getElementById("btnModeIndiv").className = STATE.editMode === "INDIVIDUEL" ? "btn-primary" : "btn-ghost";
-
-    if (STATE.editMode === "EQUIPE") {
-      document.getElementById("panelEquipe").style.display = "block";
-      document.getElementById("panelIndividuel").style.display = "none";
-      window.renderTeamsWorkspace();
-      drawTeamResult(sc);
-    } else {
-      document.getElementById("panelEquipe").style.display = "none";
-      document.getElementById("panelIndividuel").style.display = "block";
-      document.getElementById("teamGeneratedTableBox").style.display = "none";
-      window.renderIndivWorkspace();
-    }
-
-    drawRespRequests(dept);
-  }
-
-  window.addDeptEmployee = async () => {
-    const dept = activeDept();
-    const nom = String(document.getElementById("respEmpNameInput").value || "").trim();
-    if (!dept || !nom) return toast("Saisissez le nom du membre.", true);
+  window.addMember = async () => {
+    const dept = curDept();
+    const nom = String(document.getElementById("chefAddEmpInput").value || "").trim();
+    if (!dept || !nom) return showToast("Saisissez le nom du membre.", true);
     await dbAdd("personnel", { deptId: dept.id, nom, createdAt: new Date().toISOString() });
-    await recordAudit(dept.id, dept.nom, "Responsable", `Ajout au département : ${nom}`);
-    document.getElementById("respEmpNameInput").value = "";
-    toast(`${nom} ajouté.`);
+    document.getElementById("chefAddEmpInput").value = "";
+    showToast(`${nom} enregistré.`);
   };
 
-  window.removeDeptEmployee = async (id, nom) => {
-    const dept = activeDept();
+  window.deleteSelectedMember = async () => {
+    const sel = document.getElementById("chefDelEmpSelect");
+    const id = sel ? sel.value : "";
+    if (!id) return;
     await dbDel("personnel", id);
-    await recordAudit(dept.id, dept.nom, "Responsable", `Retrait du département : ${nom}`);
-    toast(`${nom} retiré.`);
+    showToast("Membre supprimé.");
   };
 
-  window.selectEditMode = (mode) => {
+  window.openEditMode = (mode) => {
     STATE.editMode = mode;
-    drawResponsable();
+    document.getElementById("teamEditorZone").style.display = mode === "EQUIPE" ? "block" : "none";
+    document.getElementById("indivEditorZone").style.display = mode === "INDIVIDUEL" ? "block" : "none";
+    window.renderChef();
   };
 
-  window.renderTeamsWorkspace = () => {
-    const dept = activeDept();
+  // Tableau gradué en jours de la semaine s'étendant horizontalement + "+" ajouter équipe + "×" supprimer équipe
+  window.renderTeamsTable = () => {
+    const dept = curDept();
     if (!dept) return;
-    const start = document.getElementById("teamStartDate").value || todayIso();
+    const start = document.getElementById("teamStartDate").value || isoToday();
     const days = Number(document.getElementById("teamDaysCount").value || 14);
+    const dates = Array.from({ length: days }, (_, i) => addIsoDays(start, i));
     const emps = STATE.personnel.filter(p => p.deptId === dept.id);
-    const dates = Array.from({ length: days }, (_, i) => shiftIsoDate(start, i));
+    const sc = STATE.schedules.find(s => s.deptId === dept.id);
 
-    document.getElementById("teamsWorkspace").innerHTML = STATE.teams.map((t, idx) => {
+    document.getElementById("teamsListZone").innerHTML = STATE.teams.map((t, idx) => {
       const opts = emps.map(e => `<option value="${e.nom}">${e.nom}</option>`).join("");
       return `
-        <div class="team-card ${t.cloturee ? "closed" : ""}">
-          <div class="card-head">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <input value="${t.nom}" ${t.cloturee ? "disabled" : ""} style="width:180px;font-weight:800" onchange="window._renameTeam(${idx},this.value)" />
-              ${t.cloturee ? '<span class="badge badge-ok">Équipe clôturée</span>' : '<span class="badge badge-warn">Ouverte</span>'}
+        <div class="team-box">
+          <div class="top-bar">
+            <input value="${t.nom}" style="max-width:190px;font-weight:800" onchange="window._nameTeam(${idx},this.value)" />
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <select id="pickTeamEmp_${idx}" style="max-width:200px;padding:6px 9px;font-size:0.8rem">${opts || '<option value="">Personnel</option>'}</select>
+              <button class="btn-sm btn-primary" onclick="window._addToTeam(${idx})">+ Membre</button>
+              <button class="btn-sm btn-danger" onclick="window._delTeam(${idx})">×</button>
             </div>
-            ${!t.cloturee ? `<button class="btn-sm btn-success" onclick="window._closeTeamGroup(${idx})">Clôturer l'Équipe</button>` : ""}
           </div>
 
-          ${!t.cloturee ? `
-            <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-              <select id="teamMemberSel_${idx}" style="max-width:250px">${opts || '<option value="">Aucun personnel</option>'}</select>
-              <button class="btn-sm btn-primary" onclick="window._addMemberGroup(${idx})">+</button>
-            </div>
-          ` : ""}
-
-          <div style="font-size:0.83rem;margin-bottom:6px">
-            <b>Membres :</b> ${(t.membres || []).join(", ") || "Aucun"}
-          </div>
-
-          <div class="table-box">
+          <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Membre</th>
-                  ${dates.map(d => `<th>${fmtDay(d)}</th>`).join("")}
+                  ${dates.map(d => `<th>${fmtDate(d)}</th>`).join("")}
                 </tr>
               </thead>
               <tbody>
-                ${(t.membres || []).map(m => `
-                  <tr>
-                    <td><b>${m}</b></td>
-                    ${dates.map(() => `<td><div class="slot slot-rest">—</div></td>`).join("")}
-                  </tr>
-                `).join("") || `<tr><td colspan="${dates.length + 1}" style="color:var(--muted)">Ajoutez des membres avec + puis cliquez sur Clôturer l'Équipe.</td></tr>`}
+                ${(t.membres || []).map(m => {
+                  const found = ((sc && sc.rows) || []).find(r => String(r.nom || "").toLowerCase() === String(m || "").toLowerCase());
+                  return `
+                    <tr>
+                      <td><b>${m}</b></td>
+                      ${dates.map((_, di) => {
+                        const sl = (found && found.slots && found.slots[di]) || { label: "—", time: "", isRest: true };
+                        const cls = sl.isRest ? "slot-rest" : (sl.isLeave ? "slot-leave" : "slot-work");
+                        return `<td><div class="slot ${cls}">${sl.label}${sl.time ? `<br><span style="font-size:0.64rem">${sl.time}</span>` : ""}</div></td>`;
+                      }).join("")}
+                    </tr>
+                  `;
+                }).join("") || `<tr><td colspan="${dates.length + 1}" style="color:var(--muted)">Ajoutez des membres pour étendre le tableau horizontalement.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1143,103 +1100,85 @@
     }).join("");
   };
 
-  window._renameTeam = (i, val) => { STATE.teams[i].nom = val; };
-  window._addMemberGroup = (i) => {
-    const sel = document.getElementById(`teamMemberSel_${i}`);
+  window._nameTeam = (i, v) => { STATE.teams[i].nom = v; };
+  window._addToTeam = (i) => {
+    const sel = document.getElementById(`pickTeamEmp_${i}`);
     const name = sel ? sel.value : "";
     if (!name) return;
     if (!STATE.teams[i].membres.includes(name)) {
       STATE.teams[i].membres.push(name);
-      window.renderTeamsWorkspace();
+      window.renderTeamsTable();
     }
   };
-  window._closeTeamGroup = (i) => {
-    STATE.teams[i].cloturee = true;
-    window.renderTeamsWorkspace();
-    toast(`${STATE.teams[i].nom} clôturée.`);
+  window._delTeam = (i) => {
+    STATE.teams.splice(i, 1);
+    if (!STATE.teams.length) STATE.teams = [{ nom: "Équipe A", membres: [] }];
+    window.renderTeamsTable();
   };
-  window.addTeamGroup = () => {
+  window.addTeam = () => {
     const letter = String.fromCharCode(65 + STATE.teams.length);
-    STATE.teams.push({ nom: `Équipe ${letter}`, membres: [], cloturee: false });
-    window.renderTeamsWorkspace();
+    STATE.teams.push({ nom: `Équipe ${letter}`, membres: [] });
+    window.renderTeamsTable();
   };
 
-  function drawTeamResult(sc) {
-    const box = document.getElementById("teamGeneratedTableBox");
-    if (!sc || !sc.rows || !sc.rows.length) {
-      box.style.display = "none";
-      return;
-    }
-    box.style.display = "block";
-    const dates = sc.dates || [];
-    document.getElementById("teamGenHead").innerHTML = `
-      <tr>
-        <th>Équipe</th>
-        <th>Personnel</th>
-        ${dates.map(d => `<th>${fmtDay(d)}</th>`).join("")}
-      </tr>
-    `;
-    document.getElementById("teamGenBody").innerHTML = sc.rows.map(r => `
-      <tr>
-        <td><span class="badge badge-ok">${r.equipe || "—"}</span></td>
-        <td><b>${r.nom}</b></td>
-        ${(r.slots || []).map(s => {
-          const cls = s.isRest ? "slot-rest" : (s.isLeave ? "slot-leave" : "slot-work");
-          return `<td><div class="slot ${cls}">${s.label}<br><span style="font-size:0.65rem;font-weight:600">${s.time || ""}</span></div></td>`;
-        }).join("")}
-      </tr>
-    `).join("");
-  }
-
-  window.renderIndivWorkspace = () => {
-    const dept = activeDept();
-    if (!dept) return;
-    const emps = STATE.personnel.filter(p => p.deptId === dept.id);
+  function renderIndivCards(dept, emps) {
     const sc = STATE.schedules.find(s => s.deptId === dept.id);
-    const start = document.getElementById("indivStartDate").value || todayIso();
-    const days = Number(document.getElementById("indivDaysCount").value || 14);
-    const dates = Array.from({ length: days }, (_, i) => shiftIsoDate(start, i));
-
-    document.getElementById("indivWorkspace").innerHTML = emps.map(emp => {
-      const found = ((sc && sc.rows) || []).find(r => String(r.nom || "").toLowerCase() === String(emp.nom || "").toLowerCase());
+    const dates = (sc && sc.dates && sc.dates.length) ? sc.dates : Array.from({ length: 14 }, (_, i) => addIsoDays(isoToday(), i));
+    document.getElementById("indivCardsZone").innerHTML = emps.map(e => {
+      const found = ((sc && sc.rows) || []).find(r => String(r.nom || "").toLowerCase() === String(e.nom || "").toLowerCase());
       return `
-        <div class="indiv-person">
-          <b>${emp.nom}</b>
+        <div class="indiv-card">
+          <b>${e.nom}</b>
           <div class="indiv-days">
-            ${dates.map((d, idx) => {
-              const sl = (found && found.slots && found.slots[idx]) || { label: "En attente IA", time: "", isRest: true };
+            ${dates.map((d, i) => {
+              const sl = (found && found.slots && found.slots[i]) || { label: "—", time: "", isRest: true };
               const cls = sl.isRest ? "slot-rest" : (sl.isLeave ? "slot-leave" : "slot-work");
-              return `
-                <div class="slot ${cls}">
-                  <div style="font-size:0.65rem;opacity:0.82">${fmtDay(d)}</div>
-                  <div>${sl.label}</div>
-                  <div style="font-size:0.64rem;font-weight:600">${sl.time || ""}</div>
-                </div>
-              `;
+              return `<div class="slot ${cls}"><div style="font-size:0.65rem">${fmtDate(d)}</div><div>${sl.label}</div><div style="font-size:0.64rem">${sl.time || ""}</div></div>`;
             }).join("")}
           </div>
         </div>
       `;
-    }).join("") || '<p style="color:var(--muted);font-size:0.84rem">Aucun membre dans ce département.</p>';
-  };
+    }).join("") || '<p style="color:var(--muted);font-size:0.84rem">Aucun membre.</p>';
+  }
 
-  // ================= ASSISTANT IA FORMÉ (3 ESPACES + EXÉCUTER) =================
-  function buildCyclePattern(logicStr, rhythmStr) {
+  function renderChefProgramView(dept) {
+    const sc = STATE.schedules.find(s => s.deptId === dept.id);
+    const q = String(document.getElementById("chefSearchProgram").value || "").trim().toLowerCase();
+    const wrap = document.getElementById("chefProgramDisplay");
+    if (!sc || !sc.rows || !sc.rows.length) { wrap.innerHTML = ""; return; }
+    const rows = sc.rows.filter(r => !q || String(r.nom || "").toLowerCase().includes(q));
+    const dates = sc.dates || [];
+    wrap.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Membre</th><th>Équipe / Mode</th>${dates.map(d => `<th>${fmtDate(d)}</th>`).join("")}</tr></thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><b>${r.nom}</b></td>
+                <td>${r.equipe || sc.mode}</td>
+                ${(r.slots || []).map(s => {
+                  const cls = s.isRest ? "slot-rest" : (s.isLeave ? "slot-leave" : "slot-work");
+                  return `<td><div class="slot ${cls}">${s.label}${s.time ? `<br><span style="font-size:0.64rem">${s.time}</span>` : ""}</div></td>`;
+                }).join("")}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // ================= ASSISTANT IA ("LE BIG BOSS") =================
+  function parseCycle(logicStr, rhythmStr) {
     const logic = String(logicStr || "").toLowerCase();
     const rhythm = String(rhythmStr || "").toLowerCase();
-
-    const hours = {
-      matin: "06h-14h",
-      "après-midi": "14h-22h",
-      "apres-midi": "14h-22h",
-      nuit: "22h-06h"
-    };
-
+    const hours = { matin: "06h-14h", "après-midi": "14h-22h", "apres-midi": "14h-22h", nuit: "22h-06h" };
     const m1 = rhythm.match(/matin\s*([0-9h:\-\s]+)/i);
     const m2 = rhythm.match(/apr[eè]s-midi\s*([0-9h:\-\s]+)/i);
     const m3 = rhythm.match(/nuit\s*([0-9h:\-\s]+)/i);
     if (m1) hours.matin = m1[1].trim().replace(/\s+/g, "");
-    if (m2) { hours["après-midi"] = m2[1].trim().replace(/\s+/g, ""); hours["apres-midi"] = hours["après-midi"]; }
+    if (m2) hours["après-midi"] = hours["apres-midi"] = m2[1].trim().replace(/\s+/g, "");
     if (m3) hours.nuit = m3[1].trim().replace(/\s+/g, "");
 
     const seq = [];
@@ -1247,28 +1186,24 @@
     let m;
     while ((m = re.exec(logic)) !== null) {
       const nb = Math.max(1, parseInt(m[1], 10));
-      const key = m[2].toLowerCase();
-      const isRest = key === "repos";
-      const label = isRest ? "Repos" : (key.charAt(0).toUpperCase() + key.slice(1));
-      const time = isRest ? "Repos" : (hours[key] || "");
-      for (let k = 0; k < nb; k++) seq.push({ label, time, isRest });
+      const k = m[2].toLowerCase();
+      const isRest = k === "repos";
+      const label = isRest ? "Repos" : (k.charAt(0).toUpperCase() + k.slice(1));
+      const time = isRest ? "Repos" : (hours[k] || "");
+      for (let i = 0; i < nb; i++) seq.push({ label, time, isRest });
     }
-
-    if (!seq.length) {
-      return [
-        { label: "Matin", time: hours.matin, isRest: false },
-        { label: "Après-midi", time: hours["après-midi"], isRest: false },
-        { label: "Nuit", time: hours.nuit, isRest: false },
-        { label: "Repos", time: "Repos", isRest: true }
-      ];
-    }
-    return seq;
+    return seq.length ? seq : [
+      { label: "Matin", time: hours.matin, isRest: false },
+      { label: "Après-midi", time: hours["après-midi"], isRest: false },
+      { label: "Nuit", time: hours.nuit, isRest: false },
+      { label: "Repos", time: "Repos", isRest: true }
+    ];
   }
 
-  function resolveStartIdx(seq, startToken) {
-    const t = String(startToken || "").toLowerCase();
+  function startOffset(seq, token) {
+    const t = String(token || "").toLowerCase();
     if (!t) return 0;
-    const i = seq.findIndex(s => !s.isRest && (
+    const idx = seq.findIndex(s => !s.isRest && (
       (t.includes("06") && s.time.includes("06")) ||
       (t.includes("14") && s.time.includes("14")) ||
       (t.includes("22") && s.time.includes("22")) ||
@@ -1276,108 +1211,71 @@
       (t.includes("apr") && s.label.toLowerCase().includes("apr")) ||
       (t.includes("nuit") && s.label.toLowerCase().includes("nuit"))
     ));
-    return i >= 0 ? i : 0;
+    return idx >= 0 ? idx : 0;
   }
 
-  window.runAIAssistant = async () => {
-    const dept = activeDept();
+  window.runAI = async () => {
+    const dept = curDept();
     if (!dept) return;
+    const logicText = String(document.getElementById("aiLogicInput").value || "").trim();
+    const rhythmText = String(document.getElementById("aiRhythmInput").value || "").trim();
+    const promptText = String(document.getElementById("aiPromptInput").value || "").trim();
+    const out = document.getElementById("aiResponseBox");
+    out.style.display = "block";
 
-    const logicText = String(document.getElementById("aiLogic").value || "").trim();
-    const rhythmText = String(document.getElementById("aiRhythm").value || "").trim();
-    const promptText = String(document.getElementById("aiPrompt").value || "").trim();
-    if (!promptText) return toast("Saisissez un prompt pour l'Assistant IA.", true);
-
-    const seq = buildCyclePattern(logicText, rhythmText);
-    const deptEmps = STATE.personnel.filter(p => p.deptId === dept.id);
-    const today = todayIso();
-
-    const startDate = (STATE.editMode === "INDIVIDUEL"
-      ? document.getElementById("indivStartDate").value
-      : document.getElementById("teamStartDate").value) || today;
-
-    const days = Number((STATE.editMode === "INDIVIDUEL"
-      ? document.getElementById("indivDaysCount").value
-      : document.getElementById("teamDaysCount").value) || 14);
-
-    const dates = Array.from({ length: days }, (_, i) => shiftIsoDate(startDate, i));
-    const fb = document.getElementById("aiFeedback");
-    fb.style.display = "block";
-
-    // Commande IA : affecter un congé / permission / absence
-    const pLower = promptText.toLowerCase();
-    const cmdLeave = pLower.match(/(?:met(?:tre)?|place(?:r)?|ajoute(?:r)?)\s+([a-zà-ÿ]+)\s+en\s+(cong[eé]|permission|absence)(?:\s+du\s+(\d{4}-\d{2}-\d{2}|\d{1,2})\s+au\s+(\d{4}-\d{2}-\d{2}|\d{1,2}))?/i);
-    if (cmdLeave) {
-      const target = cmdLeave[1].toLowerCase();
-      const emp = deptEmps.find(e => String(e.nom || "").toLowerCase().includes(target));
-      const type = cmdLeave[2].toUpperCase();
-      const ym = startDate.slice(0, 8);
-      const d1 = cmdLeave[3] ? (cmdLeave[3].length > 2 ? cmdLeave[3] : ym + cmdLeave[3].padStart(2, "0")) : startDate;
-      const d2 = cmdLeave[4] ? (cmdLeave[4].length > 2 ? cmdLeave[4] : ym + cmdLeave[4].padStart(2, "0")) : d1;
-      const nb = calcInclusiveDays(d1, d2);
-      await dbAdd("leave_requests", {
-        deptId: dept.id,
-        deptName: dept.nom,
-        nom: emp ? emp.nom : cmdLeave[1],
-        type,
-        dateDebut: d1,
-        dateFin: d2,
-        nbJours: nb,
-        statut: "VALIDE",
-        createdAt: new Date().toISOString()
-      });
-      await recordAudit(dept.id, dept.nom, "Assistant IA", `${type} enregistré pour ${emp ? emp.nom : cmdLeave[1]} (${d1} au ${d2}, ${nb}j)`);
-      fb.textContent = `Assistant IA : ${type} appliqué (${nb} jour(s)).`;
+    if (!promptText) {
+      out.textContent = "Suggestion : saisissez une commande dans Prompt (ex. générer un programme, placer un congé) ou demandez une aide.";
       return;
     }
 
+    const lower = promptText.toLowerCase();
+    // Si la commande dépasse l'exécution directe (ex. créer un département, changer mot de passe), l'IA explique comment faire
+    if (lower.includes("créer un département") || lower.includes("creer un departement")) {
+      out.textContent = "Action hors périmètre Chef : connectez-vous à l'espace RH, cliquez sur 'Ajouter un département', saisissez le nom et validez.";
+      return;
+    }
+
+    const seq = parseCycle(logicText, rhythmText);
+    const deptEmps = STATE.personnel.filter(p => p.deptId === dept.id);
+    const startDate = document.getElementById("teamStartDate").value || isoToday();
+    const days = Number(document.getElementById("teamDaysCount").value || 14);
+    const dates = Array.from({ length: days }, (_, i) => addIsoDays(startDate, i));
+
     const rows = [];
-    const buildPersonRow = (personName, startHour, teamLabel) => {
-      const offset = resolveStartIdx(seq, startHour);
-      const leaves = STATE.requests.filter(r =>
-        r.deptId === dept.id &&
-        r.statut === "VALIDE" &&
-        String(r.nom || "").trim().toLowerCase() === String(personName || "").trim().toLowerCase()
-      );
+    const activeTeams = STATE.teams.filter(t => (t.membres || []).length > 0);
+
+    const makeRow = (name, hStart, teamName) => {
+      const off = startOffset(seq, hStart);
+      const leaves = STATE.requests.filter(r => r.deptId === dept.id && r.statut === "VALIDE" && String(r.nom || "").trim().toLowerCase() === String(name || "").trim().toLowerCase());
       return {
-        equipe: teamLabel,
-        nom: personName,
-        slots: dates.map((d, idx) => {
+        equipe: teamName,
+        nom: name,
+        slots: dates.map((d, di) => {
           const lv = leaves.find(x => d >= x.dateDebut && d <= (x.dateFin || x.dateDebut));
           if (lv) return { label: lv.type, time: `${lv.nbJours}j`, isRest: false, isLeave: true };
-          const st = seq[(offset + idx) % seq.length];
+          const st = seq[(off + di) % seq.length];
           return { label: st.label, time: st.time, isRest: !!st.isRest, isLeave: false };
         })
       };
     };
 
-    const activeTeams = STATE.teams.filter(t => (t.membres || []).length > 0);
-
     if (STATE.editMode === "EQUIPE" && activeTeams.length) {
       activeTeams.forEach((tm, idx) => {
-        const rx = new RegExp(tm.nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^0-9]*([0-9]{1,2}h(?:-[0-9]{1,2}h?)?)", "i");
-        const hm = promptText.match(rx);
-        const defaultH = idx === 0 ? "06h-14h" : (idx === 1 ? "14h-22h" : "22h-06h");
-        (tm.membres || []).forEach(member => {
-          rows.push(buildPersonRow(member, hm ? hm[1] : defaultH, tm.nom));
-        });
+        const hm = promptText.match(new RegExp(tm.nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^0-9]*([0-9]{1,2}h(?:-[0-9]{1,2}h?)?)", "i"));
+        const defH = idx === 0 ? "06h-14h" : (idx === 1 ? "14h-22h" : "22h-06h");
+        (tm.membres || []).forEach(m => rows.push(makeRow(m, hm ? hm[1] : defH, tm.nom)));
       });
     } else {
-      const namesMatch = promptText.match(/programme\s+de\s+([^\n.]+?)(?:\s+en\s+prenant|\s+avec|\s+à\s+partir|$)/i);
-      const hoursMatch = promptText.match(/(?:départ|heures?)\s*[:\s]+([0-9h:\-\s,]+)/i);
-      const hoursArr = hoursMatch ? hoursMatch[1].split(",").map(s => s.trim()).filter(Boolean) : [];
+      const namesM = promptText.match(/programme\s+de\s+([^\n.]+?)(?:\s+en\s+prenant|\s+avec|\s+à\s+partir|$)/i);
+      const hoursM = promptText.match(/(?:départ|heures?)\s*[:\s]+([0-9h:\-\s,]+)/i);
+      const hoursArr = hoursM ? hoursM[1].split(",").map(s => s.trim()).filter(Boolean) : [];
+      const namesArr = namesM ? namesM[1].split(/,|et/i).map(s => s.trim()).filter(Boolean) : deptEmps.map(e => e.nom);
 
-      const namesList = namesMatch
-        ? namesMatch[1].split(/,|et/i).map(s => s.trim()).filter(Boolean)
-        : deptEmps.map(e => e.nom);
-
-      namesList.forEach((rawName, idx) => {
-        const existing = deptEmps.find(e => String(e.nom || "").toLowerCase() === rawName.toLowerCase());
-        const finalName = existing ? existing.nom : rawName;
-        if (!existing) {
-          dbAdd("personnel", { deptId: dept.id, nom: finalName, createdAt: new Date().toISOString() });
-        }
-        rows.push(buildPersonRow(finalName, hoursArr[idx] || "", "Individuel"));
+      namesArr.forEach((raw, idx) => {
+        const match = deptEmps.find(e => String(e.nom || "").toLowerCase() === raw.toLowerCase());
+        const finalN = match ? match.nom : raw;
+        if (!match) dbAdd("personnel", { deptId: dept.id, nom: finalN, createdAt: new Date().toISOString() });
+        rows.push(makeRow(finalN, hoursArr[idx] || "", "Individuel"));
       });
     }
 
@@ -1393,158 +1291,166 @@
       updatedAt: new Date().toISOString()
     });
 
-    await recordAudit(dept.id, dept.nom, "Assistant IA", `Exécution du planning (${STATE.editMode}, ${rows.length} personne(s))`);
-    fb.textContent = `Assistant IA : planning généré et enregistré pour ${rows.length} personne(s) (${days} jours).`;
-    toast("Planning généré par l'Assistant IA.");
+    await sendNotif("RH", dept.id, dept.nom, `Le chef de "${dept.nom}" a modifié/généré le programme.`);
+    await sendNotif("PERSONNEL", dept.id, dept.nom, `Le programme de votre département "${dept.nom}" a été mis à jour.`);
+
+    out.textContent = `Exécuté : programme mis à jour (${rows.length} personne(s)). RH et personnel notifiés.`;
+    showToast("Programme exécuté et notifié.");
   };
 
-  // ================= DEMANDES & VALIDATIONS =================
-  function drawRespRequests(dept) {
+  // ================= DEMANDES & DECISIONS =================
+  function renderChefRequests(dept) {
     const list = STATE.requests.filter(r => r.deptId === dept.id);
-    document.getElementById("respRequestsBody").innerHTML = list.map(r => {
-      const cls = r.statut === "VALIDE" ? "badge-ok" : (r.statut === "REFUSE" ? "badge-bad" : "badge-warn");
+    document.getElementById("chefRequestsBody").innerHTML = list.map(r => {
+      const pill = r.statut === "VALIDE" ? "pill-ok" : (r.statut === "REFUSE" ? "pill-bad" : "pill-warn");
       return `
         <tr>
           <td><b>${r.nom}</b></td>
           <td>${r.type}</td>
           <td>${r.dateDebut} → ${r.dateFin || r.dateDebut}</td>
           <td><b>${r.nbJours} j</b></td>
-          <td><span class="badge ${cls}">${r.statut}</span></td>
+          <td><span class="pill ${pill}">${r.statut}</span></td>
           <td style="display:flex;gap:6px">
-            <button class="btn-sm btn-success" onclick="window.setRequestDecision('${r.id}','VALIDE')">Accepter</button>
-            <button class="btn-sm btn-danger" onclick="window.setRequestDecision('${r.id}','REFUSE')">Refuser</button>
+            <button class="btn-sm btn-success" onclick="window.decideReq('${r.id}','VALIDE')">Accepter</button>
+            <button class="btn-sm btn-danger" onclick="window.decideReq('${r.id}','REFUSE')">Refuser</button>
           </td>
         </tr>
       `;
     }).join("") || '<tr><td colspan="6" style="color:var(--muted)">Aucune demande.</td></tr>';
   }
 
-  window.setRequestDecision = async (id, statut) => {
-    const dept = activeDept();
-    const req = STATE.requests.find(r => r.id === id);
-    await dbUpd("leave_requests", id, { statut, decidedAt: new Date().toISOString() });
+  window.decideReq = async (reqId, statut) => {
+    const dept = curDept();
+    const req = STATE.requests.find(r => r.id === reqId);
+    await dbUpd("leave_requests", reqId, { statut, decidedAt: new Date().toISOString() });
     if (dept && req) {
-      await recordAudit(dept.id, dept.nom, "Responsable", `${statut === "VALIDE" ? "Acceptation" : "Refus"} demande de ${req.nom} (${req.nbJours}j)`);
+      const lbl = statut === "VALIDE" ? "acceptée" : "refusée";
+      await sendNotif("RH", dept.id, dept.nom, `Demande de ${req.type.toLowerCase()} de ${req.nom} (${req.nbJours}j) ${lbl} par le chef de "${dept.nom}".`);
+      await sendNotif("PERSONNEL", dept.id, dept.nom, `Votre demande de ${req.type.toLowerCase()} (${req.nbJours}j) a été ${lbl}.`);
     }
-    toast(statut === "VALIDE" ? "Demande acceptée." : "Demande refusée.");
+    showToast(statut === "VALIDE" ? "Demande acceptée." : "Demande refusée.");
   };
 
   // ================= ESPACE PERSONNEL =================
-  window.updateDemandDays = () => {
-    const d1 = document.getElementById("persDemandStart").value;
-    const d2 = document.getElementById("persDemandEnd").value || d1;
-    const n = calcInclusiveDays(d1, d2);
-    document.getElementById("persDaysValue").textContent = `${n} jour${n > 1 ? "s" : ""}`;
+  window.calcReqDays = () => {
+    const d1 = document.getElementById("persReqStart").value;
+    const d2 = document.getElementById("persReqEnd").value || d1;
+    const n = daysBetweenInclusive(d1, d2);
+    document.getElementById("persReqDaysCount").textContent = `${n} jour${n > 1 ? "s" : ""}`;
     return n;
   };
 
-  window.renderPersonnelSpace = () => {
-    const dept = activeDept();
+  window.renderPersonnel = () => {
+    const dept = curDept();
     if (!dept) return;
-    document.getElementById("persDeptHeading").textContent = `Département : ${dept.nom}`;
+    document.getElementById("persDeptTitle").textContent = `Département : ${dept.nom}`;
+
+    const pNotif = STATE.notifications.find(n => n.target === "PERSONNEL" && n.deptId === dept.id);
+    document.getElementById("persModifNotif").textContent = pNotif ? `🔔 Notification : ${pNotif.text}` : "";
 
     const sc = STATE.schedules.find(s => s.deptId === dept.id);
-    const filter = String(document.getElementById("persSearchInput").value || "").trim().toLowerCase();
-
-    document.getElementById("persSyncNotice").textContent = sc
-      ? `Notification : programme mis à jour le ${String(sc.updatedAt || "").slice(0, 16).replace("T", " ")}`
-      : "Aucun programme publié pour ce département.";
-
-    const rows = ((sc && sc.rows) || []).filter(r =>
-      !filter || String(r.nom || "").toLowerCase().includes(filter)
-    );
+    const q = String(document.getElementById("persSearchProg").value || "").trim().toLowerCase();
+    const rows = ((sc && sc.rows) || []).filter(r => !q || String(r.nom || "").toLowerCase().includes(q));
     const dates = (sc && sc.dates) || [];
 
     if (sc && sc.mode === "INDIVIDUEL") {
-      document.getElementById("persTableBox").style.display = "none";
-      document.getElementById("persIndivBox").style.display = "grid";
-      document.getElementById("persIndivBox").innerHTML = rows.map(r => `
-        <div class="indiv-person">
+      document.getElementById("persProgramTableWrap").style.display = "none";
+      document.getElementById("persIndivCardsWrap").style.display = "grid";
+      document.getElementById("persIndivCardsWrap").innerHTML = rows.map(r => `
+        <div class="indiv-card">
           <b>${r.nom}</b>
           <div class="indiv-days">
-            ${(r.slots || []).map((s, idx) => `
-              <div class="slot ${s.isRest ? "slot-rest" : (s.isLeave ? "slot-leave" : "slot-work")}">
-                <div style="font-size:0.65rem">${dates[idx] ? fmtDay(dates[idx]) : ""}</div>
-                <div>${s.label}</div>
-                <div style="font-size:0.64rem;font-weight:600">${s.time || ""}</div>
-              </div>
-            `).join("")}
+            ${(r.slots || []).map((s, i) => {
+              const cls = s.isRest ? "slot-rest" : (s.isLeave ? "slot-leave" : "slot-work");
+              return `<div class="slot ${cls}"><div style="font-size:0.65rem">${dates[i] ? fmtDate(dates[i]) : ""}</div><div>${s.label}</div><div style="font-size:0.64rem">${s.time || ""}</div></div>`;
+            }).join("")}
           </div>
         </div>
-      `).join("") || '<p style="color:var(--muted);font-size:0.84rem">Aucun programme correspondant.</p>';
+      `).join("") || '<p style="color:var(--muted);font-size:0.84rem">Aucun programme trouvé.</p>';
     } else {
-      document.getElementById("persTableBox").style.display = "block";
-      document.getElementById("persIndivBox").style.display = "none";
-      document.getElementById("persTableHead").innerHTML = `
-        <tr>
-          <th>Personnel</th>
-          <th>Équipe</th>
-          ${dates.map(d => `<th>${fmtDay(d)}</th>`).join("")}
-        </tr>
-      `;
-      document.getElementById("persTableBody").innerHTML = rows.map(r => `
+      document.getElementById("persProgramTableWrap").style.display = "block";
+      document.getElementById("persIndivCardsWrap").style.display = "none";
+      document.getElementById("persHead").innerHTML = `<tr><th>Membre</th><th>Équipe</th>${dates.map(d => `<th>${fmtDate(d)}</th>`).join("")}</tr>`;
+      document.getElementById("persBody").innerHTML = rows.map(r => `
         <tr>
           <td><b>${r.nom}</b></td>
           <td>${r.equipe || "—"}</td>
-          ${(r.slots || []).map(s => `
-            <td><div class="slot ${s.isRest ? "slot-rest" : (s.isLeave ? "slot-leave" : "slot-work")}">${s.label}<br><span style="font-size:0.65rem;font-weight:600">${s.time || ""}</span></div></td>
-          `).join("")}
+          ${(r.slots || []).map(s => {
+            const cls = s.isRest ? "slot-rest" : (s.isLeave ? "slot-leave" : "slot-work");
+            return `<td><div class="slot ${cls}">${s.label}${s.time ? `<br><span style="font-size:0.64rem">${s.time}</span>` : ""}</div></td>`;
+          }).join("")}
         </tr>
-      `).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Aucun programme disponible.</td></tr>`;
+      `).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Aucun programme publié.</td></tr>`;
     }
 
-    const decided = STATE.requests.filter(r =>
-      r.deptId === dept.id &&
-      (!filter || String(r.nom || "").toLowerCase().includes(filter)) &&
-      (r.statut === "VALIDE" || r.statut === "REFUSE")
-    );
-    const stEl = document.getElementById("persDemandStatus");
-    if (decided.length) {
-      const last = decided[0];
-      stEl.style.color = last.statut === "VALIDE" ? "var(--success)" : "var(--danger)";
-      stEl.textContent = `Notification : votre demande (${last.type}, ${last.nbJours}j du ${last.dateDebut} au ${last.dateFin || last.dateDebut}) a été ${last.statut === "VALIDE" ? "ACCEPTÉE" : "REFUSÉE"}.`;
+    const reqs = STATE.requests.filter(r => r.deptId === dept.id);
+    const decided = reqs.find(r => r.statut === "VALIDE" || r.statut === "REFUSE");
+    const dn = document.getElementById("persDemandNotif");
+    if (decided) {
+      dn.style.color = decided.statut === "VALIDE" ? "var(--success)" : "var(--danger)";
+      dn.textContent = `Notification : demande de ${decided.nom} (${decided.nbJours}j) ${decided.statut === "VALIDE" ? "ACCEPTÉE" : "REFUSÉE"}.`;
     }
+
+    document.getElementById("persDemandsBody").innerHTML = reqs.map(r => {
+      const isPending = r.statut === "EN_ATTENTE";
+      const pill = r.statut === "VALIDE" ? "pill-ok" : (r.statut === "REFUSE" ? "pill-bad" : "pill-warn");
+      return `
+        <tr>
+          <td><b>${r.nom}</b></td>
+          <td>${r.type}</td>
+          <td>${r.dateDebut} → ${r.dateFin || r.dateDebut}</td>
+          <td><b>${r.nbJours} j</b></td>
+          <td><span class="pill ${pill}">${r.statut}</span></td>
+          <td style="display:flex;gap:6px">
+            ${isPending ? `<button class="btn-sm btn-ghost" onclick="window.editPendingReq('${r.id}')">Modifier</button><button class="btn-sm btn-danger" onclick="window.deletePendingReq('${r.id}')">Annuler</button>` : '<span style="color:var(--muted);font-size:0.76rem">Clôturée</span>'}
+          </td>
+        </tr>
+      `;
+    }).join("") || '<tr><td colspan="6" style="color:var(--muted)">Aucune demande.</td></tr>';
   };
 
-  window.submitDemand = async () => {
-    const dept = activeDept();
-    const nom = String(document.getElementById("persDemandName").value || "").trim();
-    const type = document.getElementById("persDemandType").value;
-    const d1 = document.getElementById("persDemandStart").value;
-    const d2 = document.getElementById("persDemandEnd").value || d1;
-    const nbJours = window.updateDemandDays();
-    if (!dept || !nom || !d1) return toast("Renseignez votre nom et vos dates.", true);
+  window.savePersonnelDemand = async () => {
+    const dept = curDept();
+    const nom = String(document.getElementById("persReqName").value || "").trim();
+    const type = document.getElementById("persReqType").value;
+    const d1 = document.getElementById("persReqStart").value;
+    const d2 = document.getElementById("persReqEnd").value || d1;
+    const nbJours = window.calcReqDays();
+    if (!dept || !nom || !d1) return showToast("Renseignez votre nom et vos dates.", true);
 
-    const ref = await dbAdd("leave_requests", {
-      deptId: dept.id,
-      deptName: dept.nom,
-      nom,
-      type,
-      dateDebut: d1,
-      dateFin: d2,
-      nbJours,
-      statut: "EN_ATTENTE",
-      createdAt: new Date().toISOString()
-    });
-    STATE.lastReqId = ref ? ref.id : null;
-    await recordAudit(dept.id, dept.nom, nom, `Demande de ${type} (${nbJours}j, ${d1} au ${d2})`);
-    document.getElementById("btnRedoDemand").style.display = "inline-flex";
-    const st = document.getElementById("persDemandStatus");
-    st.style.color = "var(--primary)";
-    st.textContent = `Demande validée (${nbJours} jour(s)) — envoyée au responsable.`;
-    toast("Demande envoyée.");
+    if (STATE.editingReqId) {
+      await dbUpd("leave_requests", STATE.editingReqId, { nom, type, dateDebut: d1, dateFin: d2, nbJours });
+      STATE.editingReqId = null;
+      showToast("Demande modifiée.");
+    } else {
+      await dbAdd("leave_requests", { deptId: dept.id, deptName: dept.nom, nom, type, dateDebut: d1, dateFin: d2, nbJours, statut: "EN_ATTENTE", createdAt: new Date().toISOString() });
+      showToast("Demande envoyée.");
+    }
+    document.getElementById("persDemandForm").style.display = "none";
   };
 
-  window.cancelAndRedoDemand = async () => {
-    if (STATE.lastReqId) {
-      await dbDel("leave_requests", STATE.lastReqId);
-      STATE.lastReqId = null;
-    }
-    document.getElementById("btnRedoDemand").style.display = "none";
-    const st = document.getElementById("persDemandStatus");
-    st.style.color = "var(--muted)";
-    st.textContent = "Demande annulée. Vous pouvez modifier et re-valider.";
-    toast("Demande annulée.");
+  window.editPendingReq = (id) => {
+    const r = STATE.requests.find(x => x.id === id);
+    if (!r || r.statut !== "EN_ATTENTE") return;
+    STATE.editingReqId = id;
+    document.getElementById("persDemandForm").style.display = "block";
+    document.getElementById("persReqName").value = r.nom;
+    document.getElementById("persReqType").value = r.type;
+    document.getElementById("persReqStart").value = r.dateDebut;
+    document.getElementById("persReqEnd").value = r.dateFin || r.dateDebut;
+    window.calcReqDays();
+  };
+
+  window.deletePendingReq = async (id) => {
+    const r = STATE.requests.find(x => x.id === id);
+    if (!r || r.statut !== "EN_ATTENTE") return;
+    await dbDel("leave_requests", id);
+    showToast("Demande annulée.");
+  };
+
+  window.cancelPersonnelDemand = () => {
+    STATE.editingReqId = null;
+    document.getElementById("persDemandForm").style.display = "none";
   };
 </script>
 </body>
