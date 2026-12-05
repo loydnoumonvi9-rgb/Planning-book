@@ -9,7 +9,7 @@
       --bg: #eef2f7;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
-      --primary: #1e40af;
+      --primary: #1e3a8a;
       --primary-2: #2563eb;
       --success: #15803d;
       --success-bg: #dcfce7;
@@ -38,7 +38,7 @@
     }
 
     @keyframes pageEnter {
-      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      from { opacity: 0; transform: translateY(14px) scale(0.992); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes panelSlide {
@@ -46,15 +46,15 @@
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes pulseRing {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.32); }
-      50% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.28); }
+      50% { box-shadow: 0 0 0 11px rgba(37, 99, 235, 0); }
     }
 
     .anim-page { animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .anim-panel { animation: panelSlide 0.26s ease-out both; }
+    .anim-panel { animation: panelSlide 0.24s ease-out both; }
 
     header {
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       backdrop-filter: blur(10px);
       color: #fff;
       padding: 13px 18px;
@@ -70,16 +70,16 @@
     }
 
     .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-dot { width: 12px; height: 12px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 12px #38bdf8; }
+    .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: #38bdf8; }
     .brand h1 { font-size: 1.05rem; font-weight: 700; }
     .brand small { font-size: 0.74rem; color: #cbd5e1; display: block; }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .net-badge {
-      font-size: 0.74rem; font-weight: 700; padding: 5px 10px;
-      border-radius: 999px; background: rgba(34, 197, 94, 0.2); color: #86efac;
+      font-size: 0.73rem; font-weight: 600; padding: 5px 10px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #e2e8f0;
     }
-    .net-badge.offline { background: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+    .net-badge.offline { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
 
     .container { max-width: 1220px; margin: 22px auto; padding: 0 14px; }
 
@@ -90,9 +90,7 @@
       padding: 18px;
       margin-bottom: 16px;
       box-shadow: var(--shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .card:hover { box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08); }
 
     .card-title {
       font-size: 1.02rem; font-weight: 700; margin-bottom: 12px;
@@ -101,28 +99,28 @@
 
     .hero-box {
       max-width: 700px;
-      margin: 48px auto 16px;
+      margin: 44px auto 16px;
       text-align: center;
-      padding: 38px 24px;
+      padding: 36px 24px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
       box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
     }
-    .hero-box h2 { font-size: 1.55rem; font-weight: 800; margin-bottom: 10px; }
-    .hero-box p { color: var(--muted); font-size: 0.94rem; margin-bottom: 24px; }
+    .hero-box h2 { font-size: 1.52rem; font-weight: 800; margin-bottom: 10px; }
+    .hero-box p { color: var(--muted); font-size: 0.94rem; margin-bottom: 22px; }
 
     .btn-hero {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff; padding: 15px 30px; font-size: 1rem; border-radius: 999px;
-      animation: pulseRing 2.4s infinite;
+      color: #fff; padding: 14px 28px; font-size: 1rem; border-radius: 999px;
+      animation: pulseRing 2.5s infinite;
     }
 
     .role-chooser {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 12px;
-      margin-top: 22px;
+      margin-top: 20px;
       text-align: left;
     }
     .role-btn {
@@ -141,10 +139,10 @@
     .role-btn strong { font-size: 0.95rem; color: var(--text); }
     .role-btn span { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
 
-    .auth-box { max-width: 540px; margin: 16px auto 0; text-align: left; }
+    .auth-box { max-width: 560px; margin: 16px auto 0; text-align: left; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 
     label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
@@ -215,7 +213,7 @@
     .toast {
       position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
       padding: 12px 16px; border-radius: 10px; font-size: 0.86rem; z-index: 100;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.25); max-width: 360px; display: none;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25); max-width: 380px; display: none;
     }
 
     @media print {
@@ -232,11 +230,11 @@
     <div class="logo-dot"></div>
     <div>
       <h1>Planning Book</h1>
-      <small id="headerSubtitle">Plannings en rotation & gestion d'équipes</small>
+      <small id="headerSubtitle">Gestion des plannings en rotation</small>
     </div>
   </div>
   <div class="header-actions">
-    <span id="netBadge" class="net-badge">● Base Firebase connectée</span>
+    <span id="netBadge" class="net-badge">● En ligne</span>
     <button id="btnHome" class="btn-sm btn-outline" style="display:none" onclick="window.goHome()">Accueil</button>
   </div>
 </header>
@@ -245,18 +243,18 @@
   <!-- ÉCRAN D'ACCUEIL UNIQUE -->
   <div id="homeView" class="anim-page">
     <div class="hero-box">
-      <h2>Organisation intelligente des plannings en rotation</h2>
-      <p>Chaque département définit son propre rythme de rotation. Suivi temps réel des équipes, présences et absences validées.</p>
+      <h2>Organisation des plannings en rotation</h2>
+      <p>Chaque département définit librement son rythme de rotation. Consultez les programmes, gérez les équipes et suivez les congés, maladies et absences validés.</p>
       <button id="btnConsultProgramme" class="btn-hero" onclick="window.revealRoleChooser()">Consulter un programme</button>
 
       <div id="roleChooser" class="role-chooser anim-panel" style="display:none">
         <button class="role-btn" id="pickRH" onclick="window.selectRoleForm('RH')">
           <strong>🛡️ RH</strong>
-          <span>Tous les programmes, modifications & création départements</span>
+          <span>Créer/modifier son code, départements & programmes</span>
         </button>
         <button class="role-btn" id="pickResp" onclick="window.selectRoleForm('RESPONSABLE')">
           <strong>🧭 Responsable département</strong>
-          <span>Rythme, équipes, personnel & assistant IA</span>
+          <span>Département, code d'accès, rythme, équipes & IA</span>
         </button>
         <button class="role-btn" id="pickPers" onclick="window.selectRoleForm('PERSONNEL')">
           <strong>👤 Personnel</strong>
@@ -264,36 +262,43 @@
         </button>
       </div>
 
-      <!-- Connexion RH -->
+      <!-- Connexion / Création Code RH -->
       <div id="formRH" class="card auth-box anim-panel" style="display:none">
-        <div class="card-title">Connexion RH</div>
-        <label>Code d'accès RH</label>
-        <input id="rhCodeInput" type="password" placeholder="Entrez le code d'accès RH (ex: RH2026)" style="margin-bottom:12px" />
-        <button class="btn-primary" style="width:100%" onclick="window.submitLoginRH()">Accéder à l'espace RH</button>
+        <div class="card-title">Accès Ressources Humaines</div>
+        <div id="rhCreateBox" style="display:none;margin-bottom:14px;padding:12px;background:#eff6ff;border-radius:10px;border:1px solid #bfdbfe">
+          <label style="color:var(--primary)">Première connexion RH — Créez votre code d'accès</label>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <input id="rhCreateCodeInput" type="password" placeholder="Choisissez votre code RH..." />
+            <button class="btn-success" onclick="window.createRHCode()">Créer le code</button>
+          </div>
+        </div>
+        <label>Votre code d'accès RH</label>
+        <input id="rhCodeInput" type="password" placeholder="Saisissez votre code RH" style="margin-bottom:12px" />
+        <button class="btn-primary" style="width:100%" onclick="window.submitLoginRH()">Se connecter</button>
       </div>
 
       <!-- Connexion Responsable Département -->
       <div id="formRESPONSABLE" class="card auth-box anim-panel" style="display:none">
-        <div class="card-title">Connexion Responsable Département</div>
+        <div class="card-title">Accès Responsable Département</div>
         <div class="grid-2" style="margin-bottom:12px">
           <div>
-            <label>Nom de votre département</label>
-            <input id="respDeptInput" placeholder="Ex : Production" />
+            <label>Nom du département</label>
+            <input id="respDeptInput" placeholder="Ex : Logistique" />
           </div>
           <div>
-            <label>Votre code d'accès</label>
-            <input id="respCodeInput" type="password" placeholder="Code généré à la création" />
+            <label>Code d'accès du responsable</label>
+            <input id="respCodeInput" type="password" placeholder="Votre code d'accès" />
           </div>
         </div>
-        <button class="btn-success" style="width:100%" onclick="window.submitLoginResp()">Ouvrir mon département</button>
+        <button class="btn-success" style="width:100%" onclick="window.submitLoginResp()">Accéder au département</button>
       </div>
 
       <!-- Connexion Personnel -->
       <div id="formPERSONNEL" class="card auth-box anim-panel" style="display:none">
         <div class="card-title">Accès Personnel</div>
-        <label>Nom de votre département</label>
-        <input id="persDeptInput" placeholder="Ex : Production" style="margin-bottom:12px" />
-        <button class="btn-primary" style="width:100%" onclick="window.submitOpenPersonnel()">Valider et voir le programme</button>
+        <label>Nom du département</label>
+        <input id="persDeptInput" placeholder="Ex : Logistique" style="margin-bottom:12px" />
+        <button class="btn-primary" style="width:100%" onclick="window.submitOpenPersonnel()">Consulter le programme</button>
       </div>
     </div>
   </div>
@@ -302,15 +307,20 @@
   <div id="rhView" class="anim-page" style="display:none">
     <div class="card">
       <div class="card-title">
-        <span>🛡️ Espace RH — Gestion Globale des Départements</span>
-        <button class="btn-sm btn-outline no-print" onclick="window.print()">📄 Exporter PDF</button>
+        <span>🛡️ Espace Ressources Humaines</span>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="rhNewPasswordInput" type="password" placeholder="Nouveau code RH..." style="width:170px;padding:6px 10px;font-size:0.82rem" />
+          <button class="btn-sm btn-warn" onclick="window.updateRHCode()">Modifier mon code</button>
+          <button class="btn-sm btn-outline" onclick="window.print()">📄 Exporter PDF</button>
+        </div>
       </div>
 
       <!-- Ajout rapide département -->
       <div class="card no-print" style="background:var(--surface-alt);margin-bottom:14px">
-        <label>Ajouter un département (écrivez le nom et validez)</label>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <input id="rhNewDeptName" placeholder="Nom du département..." style="flex:1;min-width:220px" />
+        <label>Ajouter un département</label>
+        <div class="grid-3">
+          <input id="rhNewDeptName" placeholder="Nom du département" />
+          <input id="rhNewDeptCode" placeholder="Code d'accès responsable (optionnel)" />
           <button class="btn-success" onclick="window.handleRHAddDept()">+ Ajouter</button>
         </div>
       </div>
@@ -318,8 +328,8 @@
       <!-- Recherche & filtres -->
       <div class="grid-3 no-print" style="margin-bottom:14px">
         <div>
-          <label>Rechercher (nom, matricule, département, équipe)</label>
-          <input id="rhSearchInput" placeholder="Filtrer la recherche..." oninput="window.renderRHView()" />
+          <label>Rechercher / Filtrer</label>
+          <input id="rhSearchInput" placeholder="Nom, matricule, département, équipe..." oninput="window.renderRHView()" />
         </div>
         <div>
           <label>Filtrer par département</label>
@@ -352,14 +362,16 @@
           <span id="respDeptTitle">Département</span>
           <span id="respPendingBadge" class="pill pill-warn" style="display:none">0 demande</span>
         </div>
-        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="respNewCodeInput" type="password" placeholder="Nouveau code responsable..." style="width:185px;padding:6px 10px;font-size:0.82rem" />
+          <button class="btn-sm btn-warn" onclick="window.updateRespCode()">Modifier mon code</button>
           <button class="btn-sm btn-outline" onclick="window.print()">📄 Exporter PDF</button>
         </div>
       </div>
 
       <div class="tabs no-print">
         <button class="tab-btn active" onclick="window.switchRespTab('tabPlanning', this)">📅 Programme & IA</button>
-        <button class="tab-btn" onclick="window.switchRespTab('tabRythme', this)">🔄 Définir le Rythme & Équipes</button>
+        <button class="tab-btn" onclick="window.switchRespTab('tabRythme', this)">🔄 Rythme & Équipes</button>
         <button class="tab-btn" onclick="window.switchRespTab('tabPersonnel', this)">👥 Personnel</button>
         <button class="tab-btn" onclick="window.switchRespTab('tabSignalements', this)">🔔 Signalements & Audit</button>
       </div>
@@ -369,7 +381,7 @@
         <div class="ai-box no-print">
           <label style="color:var(--primary)">✨ Assistant en langage naturel (ex: "Moussa en congé du 10 au 12" ou "Kossi maladie demain")</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
-            <input id="nlPromptInput" placeholder="Donnez votre consigne en français..." style="flex:1;min-width:220px" />
+            <input id="nlPromptInput" placeholder="Écrivez votre instruction..." style="flex:1;min-width:220px" />
             <button class="btn-primary" onclick="window.runNaturalLanguageAssistant()">Analyser & Préparer</button>
           </div>
           <div id="nlFeedback" style="font-size:0.82rem;color:var(--primary);margin-top:8px;font-weight:600"></div>
@@ -435,7 +447,7 @@
         </div>
 
         <div id="noCycleNotice" class="card" style="background:#fefce8;border-color:#fde047;display:none">
-          <b>⚠️ Aucun rythme défini pour ce département :</b> allez dans l'onglet <b>« Définir le Rythme & Équipes »</b> pour créer la séquence de rotation de ce département.
+          <b>⚠️ Rythme non configuré :</b> allez dans l'onglet <b>« Rythme & Équipes »</b> pour définir le cycle de rotation de ce département.
         </div>
 
         <div class="table-wrap">
@@ -446,21 +458,18 @@
         </div>
       </div>
 
-      <!-- Onglet Définir le Rythme & Équipes (100% libre par département) -->
+      <!-- Onglet Rythme & Équipes -->
       <div id="tabRythme" class="anim-panel" style="display:none">
         <div class="grid-2">
           <div>
             <div class="card-title">🔄 Séquence du rythme du département</div>
-            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px">
-              Construisez librement chaque jour du cycle de votre département (intitulé du poste, horaires et statut Travail ou Repos).
-            </p>
             <div id="respCycleList"></div>
 
             <div class="card" style="background:var(--surface-alt);margin-top:10px;padding:12px">
               <label>Ajouter une étape au cycle</label>
               <div class="grid-3">
-                <input id="newStepLabel" placeholder="Intitulé (ex: Matin, Garde, Repos)" />
-                <input id="newStepShift" placeholder="Horaire (ex: 06h-14h ou Repos)" />
+                <input id="newStepLabel" placeholder="Intitulé (ex: Matin, Repos)" />
+                <input id="newStepShift" placeholder="Horaire (ex: 06h-14h)" />
                 <select id="newStepType">
                   <option value="WORK">Travail</option>
                   <option value="REST">Repos</option>
@@ -472,9 +481,6 @@
 
           <div>
             <div class="card-title">👥 Équipes & Décalages dans le cycle</div>
-            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px">
-              Créez vos équipes et définissez leur décalage en jours dans le cycle du département.
-            </p>
             <div id="respTeamsList"></div>
             <div style="display:flex;gap:8px;margin-top:8px">
               <input id="respNewTeamName" placeholder="Nom équipe (ex : Équipe A)" />
@@ -485,7 +491,7 @@
         </div>
 
         <div style="margin-top:16px">
-          <button class="btn-success" onclick="window.handleSaveCycleTeams()">Enregistrer le rythme et les équipes dans Firebase</button>
+          <button class="btn-success" onclick="window.handleSaveCycleTeams()">Enregistrer le rythme et les équipes</button>
         </div>
       </div>
 
@@ -494,11 +500,11 @@
         <div class="grid-3" style="margin-bottom:12px">
           <div>
             <label>Nom & Prénom</label>
-            <input id="respAddEmpName" placeholder="Ex : Kodjo Lawson" />
+            <input id="respAddEmpName" placeholder="Nom complet" />
           </div>
           <div>
             <label>Matricule</label>
-            <input id="respAddEmpMat" placeholder="Ex : MAT-01" />
+            <input id="respAddEmpMat" placeholder="Matricule" />
           </div>
           <div>
             <label>Équipe</label>
@@ -573,14 +579,14 @@
           <small id="persDeptMeta" style="display:block;color:var(--muted);font-weight:500"></small>
         </div>
         <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <input id="persNameFilter" placeholder="Écrivez votre nom pour filtrer..." style="width:220px" oninput="window.renderPersonnelSchedule()" />
+          <input id="persNameFilter" placeholder="Écrivez votre nom..." style="width:210px" oninput="window.renderPersonnelSchedule()" />
           <input id="persStartDate" type="date" style="width:auto" onchange="window.renderPersonnelSchedule()" />
           <button class="btn-sm btn-outline" onclick="window.print()">📄 PDF</button>
         </div>
       </div>
 
       <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px">
-        Programme établi par le responsable du département, incluant les congés, maladies et absences validés.
+        Programme du département incluant les rotations et les congés, maladies et absences validés.
       </p>
 
       <div class="table-wrap">
@@ -591,15 +597,14 @@
       </div>
     </div>
 
-    <!-- Action à une main : signaler un congé, maladie ou absence -->
     <div class="one-hand-dock no-print">
       <div style="font-weight:800;font-size:0.95rem;color:var(--primary);margin-bottom:10px">
-        ✋ Signaler un congé, une maladie ou une absence (notifie le responsable)
+        ✋ Signaler un congé, une maladie ou une absence
       </div>
       <div class="grid-3">
         <div>
           <label>Votre nom complet</label>
-          <input id="persReportName" placeholder="Saisissez votre nom" />
+          <input id="persReportName" placeholder="Votre nom" />
         </div>
         <div>
           <label>Type</label>
@@ -639,17 +644,15 @@
     getFirestore,
     collection,
     doc,
+    getDoc,
+    setDoc,
     addDoc,
     updateDoc,
     deleteDoc,
     getDocs,
-    query,
-    where,
     onSnapshot,
     enableIndexedDbPersistence
   } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
-  const RH_ACCESS_CODE = "RH2026";
 
   const firebaseConfig = {
     apiKey: "AIzaSyA35nVTQ0tz5uK21m9KUH6lKVYypR9Sbj8",
@@ -662,13 +665,12 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-
-  // Active la vraie persistance hors ligne de Firebase Firestore
   enableIndexedDbPersistence(db).catch(() => {});
 
   const STATE = {
     role: null,
     activeDeptId: null,
+    rhCode: null,
     departements: [],
     personnel: [],
     exceptions: [],
@@ -685,10 +687,10 @@
   function updateNetStatus() {
     const badge = document.getElementById("netBadge");
     if (navigator.onLine) {
-      badge.textContent = "● Base Firebase connectée";
+      badge.textContent = "● En ligne";
       badge.classList.remove("offline");
     } else {
-      badge.textContent = "○ Hors ligne (cache actif)";
+      badge.textContent = "○ Hors ligne";
       badge.classList.add("offline");
     }
   }
@@ -718,10 +720,10 @@
     window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3800);
   }
 
-  function generateChefCode() {
+  function generateDefaultRespCode() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let code = "CH-";
-    for (let i = 0; i < 5; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    let code = "";
+    for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
     return code;
   }
 
@@ -806,12 +808,22 @@
     document.getElementById("roleChooser").style.display = "grid";
   };
 
-  window.selectRoleForm = (role) => {
+  window.selectRoleForm = async (role) => {
     ["RH", "RESPONSABLE", "PERSONNEL"].forEach(r => {
       document.getElementById("form" + r).style.display = r === role ? "block" : "none";
       const btn = document.getElementById(r === "RH" ? "pickRH" : (r === "RESPONSABLE" ? "pickResp" : "pickPers"));
       if (btn) btn.classList.toggle("selected", r === role);
     });
+
+    if (role === "RH") {
+      try {
+        const snap = await getDoc(doc(db, "config_acces", "rh"));
+        const hasCode = snap.exists() && snap.data().code;
+        document.getElementById("rhCreateBox").style.display = hasCode ? "none" : "block";
+      } catch (e) {
+        document.getElementById("rhCreateBox").style.display = "block";
+      }
+    }
   };
 
   window.goHome = () => {
@@ -822,7 +834,7 @@
       document.getElementById(id).style.display = id === "homeView" ? "block" : "none";
     });
     document.getElementById("btnHome").style.display = "none";
-    document.getElementById("headerSubtitle").textContent = "Plannings en rotation & gestion d'équipes";
+    document.getElementById("headerSubtitle").textContent = "Gestion des plannings en rotation";
   };
 
   function openRoleView(role) {
@@ -835,16 +847,71 @@
     startRealtimeSync();
   }
 
-  // ================= CONNEXIONS =================
+  // ================= GESTION CODES RH & RESPONSABLE =================
 
-  window.submitLoginRH = () => {
-    const code = String(document.getElementById("rhCodeInput").value || "").trim();
-    if (code !== RH_ACCESS_CODE) {
-      showToast("Code d'accès RH invalide.", true);
+  window.createRHCode = async () => {
+    const newCode = String(document.getElementById("rhCreateCodeInput").value || "").trim();
+    if (!newCode) {
+      showToast("Veuillez saisir un code RH.", true);
       return;
     }
-    document.getElementById("headerSubtitle").textContent = "Espace RH — Tous les départements";
-    openRoleView("RH");
+    try {
+      await setDoc(doc(db, "config_acces", "rh"), {
+        code: newCode,
+        updatedAt: new Date().toISOString()
+      });
+      STATE.rhCode = newCode;
+      document.getElementById("rhCreateBox").style.display = "none";
+      document.getElementById("rhCodeInput").value = newCode;
+      showToast("Code RH créé avec succès.");
+    } catch (e) {
+      showToast("Impossible d'enregistrer le code RH : " + e.message, true);
+    }
+  };
+
+  window.submitLoginRH = async () => {
+    const entered = String(document.getElementById("rhCodeInput").value || "").trim();
+    if (!entered) {
+      showToast("Veuillez saisir votre code d'accès RH.", true);
+      return;
+    }
+    try {
+      const snap = await getDoc(doc(db, "config_acces", "rh"));
+      if (!snap.exists() || !snap.data().code) {
+        showToast("Aucun code RH n'est encore configuré. Créez-le ci-dessus.", true);
+        document.getElementById("rhCreateBox").style.display = "block";
+        return;
+      }
+      if (String(snap.data().code).trim() !== entered) {
+        showToast("Code d'accès RH incorrect.", true);
+        return;
+      }
+      STATE.rhCode = entered;
+      document.getElementById("headerSubtitle").textContent = "Espace Ressources Humaines";
+      openRoleView("RH");
+    } catch (e) {
+      showToast("Erreur de connexion : " + e.message, true);
+    }
+  };
+
+  window.updateRHCode = async () => {
+    const nextCode = String(document.getElementById("rhNewPasswordInput").value || "").trim();
+    if (!nextCode) {
+      showToast("Saisissez votre nouveau code RH.", true);
+      return;
+    }
+    try {
+      await setDoc(doc(db, "config_acces", "rh"), {
+        code: nextCode,
+        updatedAt: new Date().toISOString()
+      });
+      STATE.rhCode = nextCode;
+      document.getElementById("rhNewPasswordInput").value = "";
+      await logAudit("GLOBAL", "RH", "Modification du code d'accès RH");
+      showToast("Votre code d'accès RH a été modifié.");
+    } catch (e) {
+      showToast("Erreur mise à jour code : " + e.message, true);
+    }
   };
 
   window.submitLoginResp = async () => {
@@ -860,14 +927,31 @@
         .map(d => ({ id: d.id, ...d.data() }))
         .find(d => String(d.nom || "").trim().toLowerCase() === nomDept && String(d.codeChef || "").trim() === code);
       if (!found) {
-        showToast("Nom de département ou code d'accès incorrect.", true);
+        showToast("Département ou code d'accès incorrect.", true);
         return;
       }
       STATE.activeDeptId = found.id;
       document.getElementById("headerSubtitle").textContent = `Responsable • ${found.nom}`;
       openRoleView("RESPONSABLE");
     } catch (e) {
-      showToast("Erreur de connexion à Firestore : " + e.message, true);
+      showToast("Erreur de connexion : " + e.message, true);
+    }
+  };
+
+  window.updateRespCode = async () => {
+    const dept = getActiveDept();
+    const nextCode = String(document.getElementById("respNewCodeInput").value || "").trim();
+    if (!dept || !nextCode) {
+      showToast("Saisissez votre nouveau code d'accès responsable.", true);
+      return;
+    }
+    try {
+      await updateDoc(doc(db, "departements", dept.id), { codeChef: nextCode });
+      document.getElementById("respNewCodeInput").value = "";
+      await logAudit(dept.id, "RESPONSABLE", "Modification du code d'accès responsable");
+      showToast("Votre code d'accès responsable a été modifié.");
+    } catch (e) {
+      showToast("Erreur modification code : " + e.message, true);
     }
   };
 
@@ -883,14 +967,14 @@
         .map(d => ({ id: d.id, ...d.data() }))
         .find(d => String(d.nom || "").trim().toLowerCase() === nomDept);
       if (!found) {
-        showToast("Département introuvable. Vérifiez l'orthographe.", true);
+        showToast("Département introuvable.", true);
         return;
       }
       STATE.activeDeptId = found.id;
       document.getElementById("headerSubtitle").textContent = `Personnel • ${found.nom}`;
       openRoleView("PERSONNEL");
     } catch (e) {
-      showToast("Erreur Firestore : " + e.message, true);
+      showToast("Erreur : " + e.message, true);
     }
   };
 
@@ -917,7 +1001,7 @@
 
     const cycle = Array.isArray(dept.cycle) ? dept.cycle : [];
     if (!cycle.length) {
-      return { label: "Non défini", shift: "Définir rythme", type: "REST", kind: "REPOS" };
+      return { label: "Non défini", shift: "À configurer", type: "REST", kind: "REPOS" };
     }
 
     const offset = Number((dept.teams && dept.teams[emp.equipe]) || 0);
@@ -941,6 +1025,7 @@
 
   window.handleRHAddDept = async () => {
     const nom = String(document.getElementById("rhNewDeptName").value || "").trim();
+    const customCode = String(document.getElementById("rhNewDeptCode").value || "").trim();
     if (!nom) {
       showToast("Veuillez saisir le nom du département.", true);
       return;
@@ -950,18 +1035,19 @@
       showToast("Ce département existe déjà.", true);
       return;
     }
+    const codeChef = customCode || generateDefaultRespCode();
     try {
-      const codeChef = generateChefCode();
-      const docRef = await addDoc(collection(db, "departements"), {
+      const ref = await addDoc(collection(db, "departements"), {
         nom,
         codeChef,
         cycle: [],
         teams: { "Équipe A": 0 },
         createdAt: new Date().toISOString()
       });
-      await logAudit(docRef.id, "RH", `Création du département "${nom}" (Code Chef: ${codeChef})`);
+      await logAudit(ref.id, "RH", `Création département "${nom}"`);
       document.getElementById("rhNewDeptName").value = "";
-      showToast(`Département "${nom}" créé ! Code Chef : ${codeChef}`);
+      document.getElementById("rhNewDeptCode").value = "";
+      showToast(`Département "${nom}" créé (Code responsable : ${codeChef}).`);
     } catch (e) {
       showToast("Erreur création département : " + e.message, true);
     }
@@ -1014,14 +1100,14 @@
             ${cells}
           </tr>
         `;
-      }).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Aucun personnel enregistré dans ce département.</td></tr>`;
+      }).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Aucun personnel dans ce département.</td></tr>`;
 
       return `
         <div class="card" style="background:var(--surface-alt);margin-bottom:14px">
           <div class="card-title">
             <div>
               <span>📂 ${dept.nom}</span>
-              <span class="pill pill-ok" style="margin-left:6px">Code Chef : ${dept.codeChef}</span>
+              <span class="pill pill-ok" style="margin-left:6px">Code Responsable : ${dept.codeChef}</span>
             </div>
             <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
               <button class="btn-sm btn-primary" onclick="window.rhEditDept('${dept.id}')">Modifier ce programme</button>
@@ -1041,12 +1127,12 @@
           </div>
         </div>
       `;
-    }).join("") || '<p style="color:var(--muted)">Aucun département créé. Utilisez le champ ci-dessus pour ajouter un département.</p>';
+    }).join("") || '<p style="color:var(--muted)">Aucun département trouvé.</p>';
   };
 
   window.rhEditDept = (deptId) => {
     STATE.activeDeptId = deptId;
-    document.getElementById("headerSubtitle").textContent = "RH • Modification de programme département";
+    document.getElementById("headerSubtitle").textContent = "RH • Modification de programme";
     openRoleView("RESPONSABLE");
   };
 
@@ -1068,7 +1154,7 @@
     const dept = getActiveDept();
     if (!dept) return;
 
-    document.getElementById("respDeptTitle").textContent = `Département : ${dept.nom} (Code : ${dept.codeChef})`;
+    document.getElementById("respDeptTitle").textContent = `Département : ${dept.nom}`;
     document.getElementById("noCycleNotice").style.display = (!dept.cycle || !dept.cycle.length) ? "block" : "none";
 
     const pending = STATE.exceptions.filter(ex => ex.deptId === dept.id && ex.statut === "EN_ATTENTE");
@@ -1136,7 +1222,7 @@
           ${cells}
         </tr>
       `;
-    }).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Ajoutez du personnel dans l'onglet « Personnel ».</td></tr>`;
+    }).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Aucun membre dans ce département.</td></tr>`;
   };
 
   window.updateReplacementSuggestions = () => {
@@ -1161,7 +1247,7 @@
       const prevNight = String(prevSlot.label).toLowerCase().includes("nuit");
       let score = 10;
       let reason = `Prévu : ${todaySlot.label}`;
-      if (isRest && !prevNight) { score = 100; reason = "En repos (disponible idéalement)"; }
+      if (isRest && !prevNight) { score = 100; reason = "Disponible (en repos)"; }
       else if (isRest && prevNight) { score = 50; reason = "En repos (sort de nuit)"; }
       return { cand, score, reason };
     }).sort((a, b) => b.score - a.score);
@@ -1179,7 +1265,7 @@
   };
 
   window.applyReplacementNote = (name) => {
-    document.getElementById("respExcMotif").value = `Renfort assuré par : ${name}`;
+    document.getElementById("respExcMotif").value = `Renfort : ${name}`;
     showToast(`Remplaçant noté : ${name}`);
   };
 
@@ -1193,7 +1279,7 @@
     const motif = document.getElementById("respExcMotif").value;
 
     if (!emp || !d1) {
-      showToast("Sélectionnez un membre du personnel et une date.", true);
+      showToast("Sélectionnez un membre et une date.", true);
       return;
     }
 
@@ -1212,7 +1298,7 @@
       });
       await logAudit(dept.id, "RESPONSABLE", `${cat} enregistré pour ${emp.nomComplet} du ${d1} au ${d2}`);
       document.getElementById("respExcMotif").value = "";
-      showToast(`${cat} enregistré dans Firebase.`);
+      showToast(`${cat} enregistré.`);
     } catch (e) {
       showToast("Erreur : " + e.message, true);
     }
@@ -1274,7 +1360,7 @@
         </select>
         <button class="btn-sm btn-danger" onclick="window._removeDraftCycle(${idx})">✕</button>
       </div>
-    `).join("") || '<p style="color:var(--muted);font-size:0.82rem">Aucune étape dans le cycle. Ajoutez les jours ci-dessous.</p>';
+    `).join("") || '<p style="color:var(--muted);font-size:0.82rem">Aucune étape définie. Ajoutez les jours de rotation ci-dessous.</p>';
 
     document.getElementById("respTeamsList").innerHTML = Object.keys(STATE.draftTeams).map(k => `
       <div class="cycle-row">
@@ -1296,7 +1382,7 @@
     const shift = String(document.getElementById("newStepShift").value || "").trim() || label;
     const type = document.getElementById("newStepType").value;
     if (!label) {
-      showToast("Saisissez l'intitulé du poste (ex : Matin, Garde, Repos).", true);
+      showToast("Saisissez l'intitulé du jour.", true);
       return;
     }
     STATE.draftCycle.push({ label, shift, type });
@@ -1317,7 +1403,7 @@
   window.handleSaveCycleTeams = async () => {
     const dept = getActiveDept();
     if (!STATE.draftCycle.length) {
-      showToast("Ajoutez au moins un jour dans le rythme du département.", true);
+      showToast("Ajoutez au moins un jour au rythme du département.", true);
       return;
     }
     try {
@@ -1326,7 +1412,7 @@
         teams: STATE.draftTeams
       });
       await logAudit(dept.id, "RESPONSABLE", `Enregistrement du rythme (${STATE.draftCycle.length} jours) et des équipes`);
-      showToast("Rythme et équipes enregistrés dans Firebase !");
+      showToast("Rythme et équipes enregistrés.");
     } catch (e) {
       showToast("Erreur sauvegarde : " + e.message, true);
     }
@@ -1373,11 +1459,11 @@
 
   window.handleRespDeleteEmp = async (empId, nom) => {
     const dept = getActiveDept();
-    if (!confirm(`Voulez-vous vraiment supprimer ${nom} de ce département ?`)) return;
+    if (!confirm(`Supprimer ${nom} de ce département ?`)) return;
     try {
       await deleteDoc(doc(db, "personnel", empId));
       await logAudit(dept.id, "RESPONSABLE", `Suppression du personnel : ${nom}`);
-      showToast(`${nom} a été supprimé du département.`);
+      showToast(`${nom} supprimé.`);
     } catch (e) {
       showToast("Erreur suppression : " + e.message, true);
     }
@@ -1491,7 +1577,7 @@
           ${cells}
         </tr>
       `;
-    }).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Aucun programme correspondant à ce nom.</td></tr>`;
+    }).join("") || `<tr><td colspan="${dates.length + 2}" style="color:var(--muted)">Aucun programme trouvé.</td></tr>`;
   };
 
   window.submitPersonnelReport = async () => {
@@ -1531,9 +1617,9 @@
       await logAudit(dept.id, nom, `Signalement ${cat} du ${d1} au ${d2}`);
 
       document.getElementById("persReportMotif").value = "";
-      showToast("Signalement envoyé ! Le responsable du département a reçu une notification.");
+      showToast("Signalement envoyé au responsable du département.");
     } catch (e) {
-      showToast("Erreur envoi signalement : " + e.message, true);
+      showToast("Erreur envoi : " + e.message, true);
     }
   };
 </script>
