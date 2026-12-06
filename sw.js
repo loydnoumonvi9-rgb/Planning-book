@@ -1,37 +1,28 @@
-const CACHE_NAME = "planningbook-pwa-v1";
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = "planning-pwa-cache-v1";
+const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json"
 ];
 
-// Installation et mise en cache des ressources statiques
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
   self.skipWaiting();
 });
 
-// Nettoyage des anciens caches
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
   self.clients.claim();
 });
 
-// Stratégie Network-First pour les données dynamiques, avec fallback Cache pour le offline
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-
-  // Ne pas intercepter les requêtes API Firebase / Google Gemini
   const url = new URL(event.request.url);
   if (url.hostname.includes("googleapis.com") || url.hostname.includes("gstatic.com")) {
     return;
@@ -39,12 +30,10 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(
     fetch(event.request)
-      .then((networkResponse) => {
-        const responseClone = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseClone);
-        });
-        return networkResponse;
+      .then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return res;
       })
       .catch(() => caches.match(event.request))
   );
