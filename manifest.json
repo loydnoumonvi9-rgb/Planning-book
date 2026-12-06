@@ -1,25 +1,18 @@
 {
-  "name": "PlanningBook — Gestion & Planning IA",
-  "short_name": "PlanningBook",
-  "description": "Application SaaS de gestion de plannings générés par IA et suivi des congés",
+  "name": "Espace Planning & Équipes",
+  "short_name": "PlanningApp",
+  "description": "Application web de gestion de plannings et demandes de congés",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
   "background_color": "#f0f2f5",
   "theme_color": "#0f2a5a",
   "icons": [
     {
-      "src": "./logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230f2a5a'/%3E%3Cpath d='M96 296 C152 176, 264 148, 376 216 C432 250, 448 312, 392 356 C320 400, 224 344, 168 372 C124 394, 80 348, 96 296 Z' fill='%23ffffff'/%3E%3Cpath d='M140 268 C196 188, 296 188, 364 244 C324 286, 240 272, 168 316 Z' fill='%2393c5fd' opacity='0.85'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f2a5a'/%3E%3Cpath d='M64 316C136 176 268 152 404 220C448 242 468 296 440 348C404 412 296 392 204 362C128 338 92 372 64 316Z' fill='%23ffffff'/%3E%3Cpath d='M112 260C184 164 304 148 416 204' stroke='%2360a5fa' stroke-width='28' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
