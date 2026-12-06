@@ -1,176 +1,306 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f2a5a">
-  <title>PlanningBook — Gestion & Planning IA</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 38 C16 20, 32 16, 48 26 C56 31, 58 40, 50 46 C40 52, 26 44, 18 48 C12 51, 6 45, 8 38 Z' fill='%230f2a5a'/%3E%3Cpath d='M14 34 C22 22, 36 22, 46 30 C40 36, 28 34, 18 40 Z' fill='%232b5bb5' opacity='0.75'/%3E%3C/svg%3E">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f2a5a" />
+  <title>Espace Planning & Équipes</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 38C15 21 31 18 47 26C54 30 58 37 54 44C49 51 37 49 26 45C16 42 10 46 6 38Z' fill='%230f2a5a'/%3E%3Cpath d='M12 31C20 19 35 17 49 24' stroke='%232b59a8' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <style>
     :root {
       --primary: #0f2a5a;
-      --primary-hover: #183d7a;
-      --primary-light: #e8eef7;
+      --primary-hover: #183e82;
+      --primary-soft: rgba(15, 42, 90, 0.08);
       --bg: #f0f2f5;
       --card: #ffffff;
-      --text: #1e293b;
-      --text-muted: #64748b;
+      --text: #0f172a;
+      --muted: #64748b;
       --border: #e2e8f0;
-      --success: #10b981;
-      --success-bg: #d1fae5;
-      --danger: #ef4444;
+      --success: #0f766e;
+      --success-bg: #ccfbf1;
+      --danger: #b91c1c;
       --danger-bg: #fee2e2;
-      --warning: #f59e0b;
+      --warning: #b45309;
       --warning-bg: #fef3c7;
-      --shadow: 0 4px 20px -2px rgba(15, 42, 90, 0.08);
+      --shadow: 0 8px 24px rgba(15, 42, 90, 0.06);
+      --shadow-hover: 0 14px 30px rgba(15, 42, 90, 0.11);
       --radius: 14px;
+      --radius-sm: 10px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      overflow-x: hidden;
     }
 
+    /* ANIMATIONS */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInRow {
+      from { opacity: 0; transform: translateX(-18px); background: var(--primary-soft); }
+      to { opacity: 1; transform: translateX(0); background: transparent; }
+    }
+
+    @keyframes sectionSlide {
+      from { opacity: 0; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(16deg); }
+      30% { transform: rotate(-14deg); }
+      45% { transform: rotate(10deg); }
+      60% { transform: rotate(-8deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(0.6); }
+      60% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-fade { animation: fadeIn 0.35s ease forwards; }
+    .anim-row { animation: slideInRow 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-section { animation: sectionSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .bell-ring { animation: bellRing 0.7s ease; }
+    .badge-pop { animation: badgePop 0.35s ease; }
+
     /* HEADER */
-    header {
-      background: var(--card);
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 0.85rem 1.25rem;
+      padding: 0.75rem 1.25rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      gap: 1rem;
     }
 
-    .brand {
-      display: flex;
+    .brand-link {
+      display: inline-flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1rem;
     }
 
     .wave-logo {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       flex-shrink: 0;
+      transition: transform 0.25s ease;
     }
 
-    .user-badge {
-      display: none;
+    .brand-link:hover .wave-logo {
+      transform: scale(1.05);
+    }
+
+    .topbar-right {
+      display: flex;
       align-items: center;
       gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
-    .role-pill {
-      background: var(--primary-light);
+    .role-chip {
+      background: var(--primary-soft);
       color: var(--primary);
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 0.3rem 0.7rem;
+      padding: 0.32rem 0.75rem;
       border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
-    /* CONTAINER */
-    main {
-      flex: 1;
-      width: 100%;
+    /* BELL & NOTIFICATIONS */
+    .notif-wrapper {
+      position: relative;
+    }
+
+    .bell-btn {
+      position: relative;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .bell-btn:hover {
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .notif-badge.visible {
+      display: flex;
+    }
+
+    .notif-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 48px;
+      width: min(350px, 90vw);
+      max-height: 380px;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-hover);
+      padding: 0.75rem;
+      z-index: 60;
+    }
+
+    .notif-dropdown.open {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .notif-item {
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .notif-item:last-child {
+      border-bottom: none;
+    }
+
+    .notif-item.unread {
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+
+    /* MAIN LAYOUT */
+    .container {
       max-width: 1120px;
       margin: 0 auto;
       padding: 1.25rem;
     }
 
-    /* CARDS & FORMS */
     .card {
       background: var(--card);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 1.5rem;
-      margin-bottom: 1.25rem;
-      border: 1px solid rgba(226, 232, 240, 0.7);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 1.35rem;
       margin-bottom: 1.15rem;
-      flex-wrap: wrap;
-      gap: 0.5rem;
+      border: 1px solid rgba(15, 42, 90, 0.04);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
-    h1, h2, h3 {
-      color: var(--primary);
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      color: var(--primary);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
-    h2 { font-size: 1.25rem; }
-    h3 { font-size: 1.05rem; }
-
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 0.875rem;
-      margin-top: 0.2rem;
-    }
-
-    .form-grid {
+    .grid-2 {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.9rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
     }
 
-    @media (min-width: 640px) {
-      .form-grid-2 { grid-template-columns: repeat(2, 1fr); }
-      .form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
     }
 
-    .form-group {
+    .field {
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
+      margin-bottom: 0.75rem;
     }
 
     label {
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--text);
+      color: #334155;
     }
 
     input, select, textarea {
       width: 100%;
-      padding: 0.7rem 0.9rem;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.92rem;
-      color: var(--text);
+      padding: 0.68rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
       background: #fff;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 42, 90, 0.12);
+      box-shadow: 0 0 0 3px var(--primary-soft);
     }
 
     textarea {
-      min-height: 100px;
+      min-height: 85px;
       resize: vertical;
     }
 
@@ -180,11 +310,11 @@
       align-items: center;
       justify-content: center;
       gap: 0.45rem;
-      padding: 0.7rem 1.2rem;
-      border-radius: 10px;
-      font-size: 0.9rem;
+      padding: 0.68rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
       font-weight: 600;
-      border: none;
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -205,309 +335,328 @@
     }
 
     .btn-outline {
-      background: transparent;
-      border: 1.5px solid var(--primary);
+      background: #fff;
       color: var(--primary);
+      border-color: var(--border);
     }
 
     .btn-outline:hover:not(:disabled) {
-      background: var(--primary-light);
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
 
-    .btn-danger {
-      background: var(--danger);
+    .btn-mode.active {
+      background: var(--primary);
       color: #fff;
+      border-color: var(--primary);
     }
 
     .btn-success {
-      background: var(--success);
-      color: #fff;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
     }
 
     .btn-sm {
-      padding: 0.42rem 0.8rem;
-      font-size: 0.8rem;
-      border-radius: 8px;
-    }
-
-    .btn-block { width: 100%; }
-
-    /* LOGIN SCREEN */
-    .login-wrapper {
-      max-width: 420px;
-      margin: 2.5rem auto;
-    }
-
-    .login-logo-box {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 1.25rem;
-    }
-
-    .login-logo-box svg {
-      width: 56px;
-      height: 56px;
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      text-align: center;
-      margin: 1.25rem 0;
-      color: var(--text-muted);
+      padding: 0.4rem 0.8rem;
       font-size: 0.8rem;
     }
 
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      border-bottom: 1px solid var(--border);
+    /* NAV PILLS */
+    .subnav {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
     }
 
-    .divider span { padding: 0 0.75rem; }
+    .nav-pill {
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     /* TABLES */
-    .table-responsive {
+    .table-wrap {
+      width: 100%;
       overflow-x: auto;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 0.72rem 0.85rem;
       text-align: left;
-      font-size: 0.88rem;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
     }
 
     th {
       background: #f8fafc;
       color: var(--primary);
       font-weight: 700;
-      padding: 0.8rem 1rem;
-      border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
-    td {
-      padding: 0.85rem 1rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    tr:last-child td { border-bottom: none; }
-
-    /* BADGES */
-    .badge {
+    .status-pill {
       display: inline-block;
-      padding: 0.25rem 0.65rem;
+      padding: 0.22rem 0.65rem;
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 700;
     }
 
-    .badge-active { background: var(--success-bg); color: #065f46; }
-    .badge-blocked { background: var(--danger-bg); color: #991b1b; }
-    .badge-pending { background: var(--warning-bg); color: #92400e; }
+    .status-active { background: var(--success-bg); color: var(--success); }
+    .status-blocked { background: var(--danger-bg); color: var(--danger); }
+    .status-pending { background: var(--warning-bg); color: var(--warning); }
 
-    /* PROGRAM RENDERER */
-    .program-box {
+    /* CHAT IA */
+    .chat-box {
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 1.15rem;
-      line-height: 1.6;
-      font-size: 0.92rem;
-      white-space: pre-wrap;
-    }
-
-    .program-preview {
-      max-height: 110px;
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      max-height: 260px;
       overflow-y: auto;
-      font-size: 0.82rem;
-      background: #f8fafc;
-      padding: 0.6rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      white-space: pre-wrap;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
     }
 
-    /* NOTIFICATIONS & TOAST */
-    .notif-item {
+    .chat-msg {
+      padding: 0.6rem 0.85rem;
+      border-radius: 12px;
+      max-width: 85%;
+      font-size: 0.86rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .chat-msg.ai {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .program-result {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      margin-top: 0.85rem;
+      animation: fadeIn 0.45s ease;
+    }
+
+    .loader-row {
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 0;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .loader-row.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      max-width: 380px;
+      padding: 0.85rem 1.1rem;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-hover);
+      z-index: 90;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .toast.error { background: #dc2626; }
+    .toast.success { background: #0f2a5a; }
+
+    .login-box {
+      max-width: 420px;
+      margin: 2rem auto;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .list-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.85rem;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 0.65rem;
-      background: #fff;
       gap: 0.75rem;
       flex-wrap: wrap;
-    }
-
-    #toast {
-      position: fixed;
-      bottom: 1.5rem;
-      right: 1.5rem;
-      left: 1.5rem;
-      max-width: 400px;
-      margin: 0 auto;
-      padding: 0.9rem 1.2rem;
-      border-radius: 12px;
-      color: #fff;
-      font-size: 0.88rem;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
-      z-index: 9999;
-      display: none;
-      animation: slideUp 0.25s ease;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .hidden { display: none !important; }
-
-    /* NAVIGATION TABS */
-    .nav-tabs {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-      overflow-x: auto;
-      padding-bottom: 0.25rem;
-    }
-
-    .nav-tab {
-      background: var(--card);
+      padding: 0.7rem 0.9rem;
       border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.55rem 1rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s;
+      border-radius: var(--radius-sm);
+      background: #fff;
     }
-
-    .nav-tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .loader {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      border: 2.5px solid rgba(255,255,255,0.3);
-      border-radius: 50%;
-      border-top-color: #fff;
-      animation: spin 0.7s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-
-  <!-- HEADER -->
-  <header>
-    <div class="brand">
-      <!-- Logo vague sobre sans texte -->
-      <svg class="wave-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo">
-        <path d="M8 38 C16 20, 32 16, 48 26 C56 31, 58 40, 50 46 C40 52, 26 44, 18 48 C12 51, 6 45, 8 38 Z" fill="#0f2a5a"/>
-        <path d="M14 34 C22 22, 36 22, 46 30 C40 36, 28 34, 18 40 Z" fill="#3b6ec9" opacity="0.7"/>
+  <header class="topbar">
+    <a class="brand-link" href="#top" id="brandHomeBtn">
+      <svg class="wave-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M6 38C15 21 31 18 47 26C54 30 58 37 54 44C49 51 37 49 26 45C16 42 10 46 6 38Z" fill="#0f2a5a"/>
+        <path d="M12 31C20 19 35 17 49 24" stroke="#2f66c7" stroke-width="4" stroke-linecap="round"/>
       </svg>
-    </div>
+    </a>
 
-    <div id="headerUserArea" class="user-badge">
-      <span id="headerCompany" style="font-size:0.82rem; font-weight:600; color:var(--text-muted);"></span>
-      <span id="headerRole" class="role-pill"></span>
-      <button id="btnLogout" class="btn btn-outline btn-sm">Déconnexion</button>
+    <div class="topbar-right">
+      <span id="userRoleBadge" class="role-chip hidden"></span>
+      <span id="userCompanyLabel" class="muted hidden"></span>
+
+      <div id="notifContainer" class="notif-wrapper hidden">
+        <button id="bellBtn" class="bell-btn" type="button" aria-label="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="notifBadge" class="notif-badge">0</span>
+        </button>
+        <div id="notifDropdown" class="notif-dropdown">
+          <div class="card-title" style="margin-bottom:0.5rem;">
+            <span>Notifications</span>
+            <button id="markAllReadBtn" type="button" class="btn btn-outline btn-sm">Tout lire</button>
+          </div>
+          <div id="notifList" class="list-stack"></div>
+        </div>
+      </div>
+
+      <button id="logoutBtn" type="button" class="btn btn-outline btn-sm hidden">Déconnexion</button>
     </div>
   </header>
 
-  <main>
-    <!-- ÉCRAN DE CONNEXION UNIQUE -->
-    <section id="viewLogin" class="login-wrapper">
+  <main class="container">
+    <!-- CONNEXION UNIQUE -->
+    <section id="loginSection" class="login-box anim-section">
       <div class="card">
-        <div class="login-logo-box">
-          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 38 C16 20, 32 16, 48 26 C56 31, 58 40, 50 46 C40 52, 26 44, 18 48 C12 51, 6 45, 8 38 Z" fill="#0f2a5a"/>
-            <path d="M14 34 C22 22, 36 22, 46 30 C40 36, 28 34, 18 40 Z" fill="#3b6ec9" opacity="0.7"/>
+        <div style="text-align:center; margin-bottom:1.1rem;">
+          <svg class="wave-logo" style="width:52px; height:52px; margin-bottom:0.4rem;" viewBox="0 0 64 64" fill="none">
+            <path d="M6 38C15 21 31 18 47 26C54 30 58 37 54 44C49 51 37 49 26 45C16 42 10 46 6 38Z" fill="#0f2a5a"/>
+            <path d="M12 31C20 19 35 17 49 24" stroke="#2f66c7" stroke-width="4" stroke-linecap="round"/>
           </svg>
+          <h1 style="font-size:1.3rem; color:var(--primary);">Connexion</h1>
+          <p class="muted">Accès sécurisé selon votre rôle</p>
         </div>
-        <h2 style="text-align:center;">Connexion Espace Pro</h2>
-        <p class="subtitle" style="text-align:center; margin-bottom:1.5rem;">Accédez à votre espace de gestion et de planning</p>
 
-        <form id="loginForm" class="form-grid">
-          <div class="form-group">
-            <label for="loginEmail">Adresse Email</label>
-            <input type="email" id="loginEmail" placeholder="nom@entreprise.com" required autocomplete="email">
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" required autocomplete="email" placeholder="adresse@domaine.com" />
           </div>
-          <div class="form-group">
+          <div class="field">
             <label for="loginPassword">Mot de passe</label>
-            <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••" />
           </div>
-          <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-block" style="margin-top:0.5rem;">
-            Se connecter
-          </button>
+          <button id="loginSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;">Se connecter</button>
         </form>
 
-        <div id="superAdminSetupBox">
-          <div class="divider"><span>Administration Système</span></div>
-          <button type="button" id="btnCreateSuperAdmin" class="btn btn-outline btn-block btn-sm">
-            Créer mon compte Super Admin
-          </button>
+        <div id="superAdminSetupArea" style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+          <p class="muted" style="margin-bottom:0.6rem;">Première initialisation système :</p>
+          <button id="createSuperAdminBtn" type="button" class="btn btn-outline" style="width:100%;">Créer mon compte Super Admin</button>
         </div>
       </div>
     </section>
 
-    <!-- DASHBOARD 1 : SUPER ADMIN -->
-    <section id="viewSuperAdmin" class="hidden">
-      <div class="nav-tabs">
-        <button class="nav-tab active" data-target="saCompaniesTab">Sociétés Clientes</button>
-        <button class="nav-tab" data-target="saConfigTab">Configuration IA Gemini</button>
+    <!-- 1. SUPER ADMIN -->
+    <section id="superAdminSection" class="hidden">
+      <div class="subnav">
+        <button class="nav-pill active" data-sa-tab="saCompaniesTab">Sociétés</button>
+        <button class="nav-pill" data-sa-tab="saSettingsTab">Clé IA Gemini</button>
       </div>
 
-      <div id="saCompaniesTab">
+      <div id="saCompaniesTab" class="anim-section">
         <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Nouvelle Société Cliente</h2>
-              <p class="subtitle">Crée l'espace entreprise et les identifiants du responsable RH</p>
+          <div class="card-title">Créer une société cliente</div>
+          <form id="createCompanyForm" class="grid-3">
+            <div class="field">
+              <label for="companyNameInput">Nom de la société</label>
+              <input id="companyNameInput" type="text" required placeholder="Ex. Nova Services" />
             </div>
-          </div>
-          <form id="formCreateCompany" class="form-grid form-grid-3">
-            <div class="form-group">
-              <label>Nom de la société</label>
-              <input type="text" id="compName" placeholder="Ex: Groupe Horizon" required>
+            <div class="field">
+              <label for="rhEmailInput">Email RH</label>
+              <input id="rhEmailInput" type="email" required placeholder="rh@societe.com" />
             </div>
-            <div class="form-group">
-              <label>Email du RH</label>
-              <input type="email" id="compRhEmail" placeholder="rh@horizon.com" required>
-            </div>
-            <div class="form-group">
-              <label>Mot de passe RH (min. 6 car.)</label>
-              <input type="password" id="compRhPass" placeholder="••••••••" minlength="6" required>
+            <div class="field">
+              <label for="rhPasswordInput">Mot de passe RH</label>
+              <input id="rhPasswordInput" type="password" minlength="6" required placeholder="Min. 6 caractères" />
             </div>
             <div style="grid-column: 1 / -1;">
-              <button type="submit" id="btnAddCompany" class="btn btn-primary">Créer la société et le compte RH</button>
+              <button type="submit" class="btn btn-primary">Créer société et compte RH</button>
             </div>
           </form>
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <h2>Sociétés Enregistrées</h2>
-            <span id="saCompanyCount" class="badge badge-active">0 société</span>
-          </div>
-          <div class="table-responsive">
+          <div class="card-title">Sociétés enregistrées</div>
+          <div class="table-wrap">
             <table>
               <thead>
                 <tr>
@@ -517,262 +666,260 @@
                   <th>Action</th>
                 </tr>
               </thead>
-              <tbody id="saCompaniesTableBody"></tbody>
+              <tbody id="companiesTableBody"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <div id="saConfigTab" class="hidden">
+      <div id="saSettingsTab" class="hidden anim-section">
         <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Clé API Google Gemini</h2>
-              <p class="subtitle">Stockée de façon sécurisée dans Firestore pour permettre aux Chefs de générer les plannings</p>
+          <div class="card-title">Configuration de la clé API Gemini</div>
+          <p class="muted" style="margin-bottom:0.75rem;">Enregistrée dans Firestore pour l'assistant de génération de plannings.</p>
+          <form id="geminiKeyForm">
+            <div class="field">
+              <label for="geminiApiKeyInput">Clé API Gemini</label>
+              <input id="geminiApiKeyInput" type="password" placeholder="AIza..." />
             </div>
-          </div>
-          <form id="formGeminiKey" class="form-grid">
-            <div class="form-group">
-              <label>Clé API Gemini (AIzaSy...)</label>
-              <input type="password" id="inputGeminiKey" placeholder="Collez votre clé API Google AI Studio ici" required>
-            </div>
-            <div>
-              <button type="submit" class="btn btn-primary">Enregistrer la clé API</button>
-            </div>
+            <button type="submit" class="btn btn-primary">Enregistrer la clé</button>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- DASHBOARD 2 : RH -->
-    <section id="viewRH" class="hidden">
-      <div class="nav-tabs">
-        <button class="nav-tab active" data-target="rhDeptsTab">Départements & Plannings</button>
-        <button class="nav-tab" data-target="rhUsersTab">Comptes Personnel</button>
-        <button class="nav-tab" data-target="rhNotifTab">Notifications Congés <span id="rhNotifBadge" class="badge badge-pending hidden">0</span></button>
-      </div>
-
-      <div id="rhDeptsTab">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Créer un Département</h2>
-              <p class="subtitle">Attribuez un département à un Chef d'équipe</p>
-            </div>
-          </div>
-          <form id="formCreateDept" class="form-grid form-grid-3">
-            <div class="form-group">
-              <label>Nom du département</label>
-              <input type="text" id="deptName" placeholder="Ex: Logistique, Ventes, Cuisine..." required>
-            </div>
-            <div class="form-group">
-              <label>Email du Chef</label>
-              <input type="email" id="deptChefEmail" placeholder="chef.logistique@entreprise.com" required>
-            </div>
-            <div class="form-group">
-              <label>Mot de passe Chef</label>
-              <input type="password" id="deptChefPass" placeholder="••••••••" minlength="6" required>
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <button type="submit" id="btnAddDept" class="btn btn-primary">Créer le département et le Chef</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2>Suivi des Plannings en Temps Réel</h2>
-            <div style="width: 100%; max-width: 280px;">
-              <input type="search" id="rhSearchProgram" placeholder="Rechercher un département ou programme...">
-            </div>
-          </div>
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>Département</th>
-                  <th>Chef</th>
-                  <th>Programme généré</th>
-                  <th>Statut</th>
-                </tr>
-              </thead>
-              <tbody id="rhDeptsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div id="rhUsersTab" class="hidden">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Ajouter un Membre du Personnel</h2>
-              <p class="subtitle">Crée un accès employé rattaché à un département de votre société</p>
-            </div>
-          </div>
-          <form id="formCreateStaff" class="form-grid form-grid-3">
-            <div class="form-group">
-              <label>Département affecté</label>
-              <select id="staffDeptSelect" required></select>
-            </div>
-            <div class="form-group">
-              <label>Email de l'employé</label>
-              <input type="email" id="staffEmail" placeholder="employe@entreprise.com" required>
-            </div>
-            <div class="form-group">
-              <label>Mot de passe</label>
-              <input type="password" id="staffPass" placeholder="••••••••" minlength="6" required>
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <button type="submit" id="btnAddStaff" class="btn btn-primary">Créer l'accès Personnel</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <div id="rhNotifTab" class="hidden">
-        <div class="card">
-          <div class="card-header">
-            <h2>Notifications : Demandes de Congés</h2>
-            <p class="subtitle">Suivi en direct des demandes soumises par le personnel</p>
-          </div>
-          <div id="rhLeavesList"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DASHBOARD 3 : CHEF -->
-    <section id="viewChef" class="hidden">
+    <!-- 2. RH -->
+    <section id="rhSection" class="hidden anim-section">
       <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Générateur de Planning IA</h2>
-            <p class="subtitle">Décrivez vos contraintes opérationnelles, l'IA génère le planning Lun-Sam</p>
-          </div>
-        </div>
-
-        <form id="formGenerateAI" class="form-grid">
-          <div class="form-group">
-            <label>Département concerné</label>
-            <select id="chefDeptSelect" required></select>
-          </div>
-          <div class="form-group">
-            <label>Contraintes et effectifs de la semaine</label>
-            <textarea id="chefConstraints" placeholder="Ex: 5 personnes (Marie, Paul, Lucas, Sarah, Karim). Marie ne travaille pas lundi. Paul est d'ouverture mardi et mercredi. Besoin d'au moins 3 personnes chaque après-midi..." required></textarea>
-          </div>
-          <div>
-            <button type="submit" id="btnGenerateAI" class="btn btn-primary">
-              Générer avec la vraie IA Gemini
-            </button>
-          </div>
-        </form>
-
-        <div id="chefProgramResultWrapper" class="hidden" style="margin-top:1.5rem;">
-          <div class="card-header">
-            <h3>Programme Actif du Département</h3>
-            <span class="badge badge-active">Publié & Actif</span>
-          </div>
-          <div id="chefProgramOutput" class="program-box"></div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="rhSearchInput">Recherche rapide (département, chef, mode, programme)</label>
+          <input id="rhSearchInput" type="search" placeholder="Filtrer le tableau récapitulatif..." />
         </div>
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Demandes de Congé & Permission</h2>
-            <p class="subtitle">Validez ou refusez les demandes de votre équipe</p>
+        <div class="card-title">Créer un département</div>
+        <form id="createDeptForm" class="grid-3">
+          <div class="field">
+            <label for="deptNameInput">Nom du département</label>
+            <input id="deptNameInput" type="text" required placeholder="Ex. Cuisine, Comptabilité..." />
           </div>
-        </div>
-        <div id="chefLeavesList"></div>
-      </div>
-    </section>
-
-    <!-- DASHBOARD 4 : PERSONNEL -->
-    <section id="viewPersonnel" class="hidden">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Consulter mon Planning</h2>
-            <p class="subtitle">Entrez le nom de votre département pour afficher votre programme hebdomadaire</p>
+          <div class="field">
+            <label for="chefEmailInput">Email du Chef</label>
+            <input id="chefEmailInput" type="email" required placeholder="chef@societe.com" />
           </div>
-        </div>
-        <div class="form-grid form-grid-2" style="align-items:end;">
-          <div class="form-group">
-            <label>Nom de votre département</label>
-            <input type="text" id="persDeptInput" placeholder="Ex: Logistique">
-          </div>
-          <div>
-            <button type="button" id="btnViewMyProgram" class="btn btn-primary btn-block">Voir mon programme</button>
-          </div>
-        </div>
-
-        <div id="persProgramDisplay" class="hidden" style="margin-top:1.25rem;">
-          <h3 style="margin-bottom:0.6rem;">Programme Collectif & Individuel</h3>
-          <div id="persProgramContent" class="program-box"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Demander un Congé / Une Permission</h2>
-            <p class="subtitle">Votre demande sera transmise au Chef de département et aux RH</p>
-          </div>
-        </div>
-        <form id="formRequestLeave" class="form-grid form-grid-2">
-          <div class="form-group">
-            <label>Type d'absence</label>
-            <select id="leaveType" required>
-              <option value="Congé payé">Congé payé</option>
-              <option value="Permission exceptionnelle">Permission exceptionnelle</option>
-              <option value="Arrêt maladie">Arrêt maladie</option>
-              <option value="Récupération">Récupération</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Date souhaitée</label>
-            <input type="date" id="leaveDate" required>
+          <div class="field">
+            <label for="chefPasswordInput">Mot de passe Chef</label>
+            <input id="chefPasswordInput" type="password" minlength="6" required placeholder="Min. 6 caractères" />
           </div>
           <div style="grid-column: 1 / -1;">
-            <button type="submit" id="btnSubmitLeave" class="btn btn-primary">Envoyer la demande</button>
+            <button type="submit" class="btn btn-primary">Créer le département</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Tableau récapitulatif de la société</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Département</th>
+                <th>Chef</th>
+                <th>Mode</th>
+                <th>Programme</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="rhDeptTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CHEF -->
+    <section id="chefSection" class="hidden anim-section">
+      <div class="card">
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label for="chefDeptSelect">Département</label>
+            <select id="chefDeptSelect"></select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Mode de travail du département</label>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button id="modeEquipeBtn" type="button" class="btn btn-outline btn-mode active">Mode Équipe</button>
+              <button id="modeIndividuelBtn" type="button" class="btn btn-outline btn-mode">Mode Individuel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="field" style="margin-bottom:0;">
+          <label for="chefSearchInput">Recherche (membre ou équipe)</label>
+          <input id="chefSearchInput" type="search" placeholder="Rechercher un membre, un poste ou une équipe..." />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- BLOC 1 : INSCRIRE UN MEMBRE -->
+        <div class="card">
+          <div class="card-title">1. Inscrire un membre</div>
+          <form id="addMemberForm">
+            <div class="field">
+              <label for="memberNameInput">Nom</label>
+              <input id="memberNameInput" type="text" required placeholder="Ex. Marie Dupont" />
+            </div>
+            <div class="field">
+              <label for="memberEmailInput">Email</label>
+              <input id="memberEmailInput" type="email" required placeholder="marie@societe.com" />
+            </div>
+            <div class="field">
+              <label for="memberPosteInput">Poste</label>
+              <input id="memberPosteInput" type="text" required placeholder="Ex. Chef de partie" />
+            </div>
+            <div id="memberTeamField" class="field">
+              <label for="memberTeamSelect">Équipe</label>
+              <select id="memberTeamSelect"></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+          </form>
+
+          <div style="margin-top:1rem;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Poste</th>
+                    <th>Équipe</th>
+                  </tr>
+                </thead>
+                <tbody id="chefMembersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOC 2 : CRÉER UNE ÉQUIPE (MODE ÉQUIPE UNIQUEMENT) -->
+        <div id="teamBlockCard" class="card">
+          <div class="card-title">2. Créer une équipe</div>
+          <form id="createTeamForm">
+            <div class="field">
+              <label for="teamNameInput">Nom de l'équipe</label>
+              <input id="teamNameInput" type="text" required placeholder="Ex. Équipe A" />
+            </div>
+            <div class="field">
+              <label for="teamMembersSelect">Choisir les membres (maintenir Ctrl/Cmd pour plusieurs)</label>
+              <select id="teamMembersSelect" multiple style="min-height:95px;"></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Créer équipe</button>
+          </form>
+
+          <div style="margin-top:1rem;">
+            <div class="muted" style="margin-bottom:0.45rem; font-weight:600;">Équipes créées :</div>
+            <div id="chefTeamsList" class="list-stack"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOC 3 : ASSISTANT IA INTELLIGENT -->
+      <div class="card">
+        <div class="card-title">3. Assistant IA Planning</div>
+        <div id="aiChatBox" class="chat-box">
+          <div class="chat-msg ai">Bonjour Chef. Indiquez vos contraintes dans le chat (ex. « Marie ne travaille pas lundi »), puis cliquez sur « Générer avec la vraie IA Gemini ».</div>
+        </div>
+
+        <form id="aiChatForm" style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+          <input id="aiChatInput" type="text" placeholder="Ex. Marie ne travaille pas lundi..." />
+          <button type="submit" class="btn btn-outline">Discuter</button>
+        </form>
+
+        <button id="generateGeminiBtn" type="button" class="btn btn-primary">Générer avec la vraie IA Gemini</button>
+
+        <div id="aiLoader" class="loader-row">
+          <span class="spinner"></span>
+          <span>Génération du planning en cours...</span>
+        </div>
+
+        <div id="chefProgramOutput" class="program-result hidden"></div>
+      </div>
+
+      <!-- DEMANDES DE CONGÉ -->
+      <div class="card">
+        <div class="card-title">Demandes de congé</div>
+        <div id="chefLeavesList" class="list-stack"></div>
+      </div>
+    </section>
+
+    <!-- 4. PERSONNEL -->
+    <section id="personnelSection" class="hidden anim-section">
+      <div class="card">
+        <div class="card-title">Consulter mon programme</div>
+        <div class="grid-2" style="align-items:end;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="personnelDeptInput">Nom de ton département</label>
+            <input id="personnelDeptInput" type="text" placeholder="Tape le nom de ton département" />
+          </div>
+          <div>
+            <button id="viewMyProgramBtn" type="button" class="btn btn-primary">Voir mon programme</button>
+          </div>
+        </div>
+        <div id="personnelProgramBox" class="program-result hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Demander un congé / permission</div>
+        <form id="leaveRequestForm" class="grid-2">
+          <div class="field">
+            <label for="leaveTypeInput">Type</label>
+            <select id="leaveTypeInput" required>
+              <option value="Congé">Congé</option>
+              <option value="Permission">Permission</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="leaveDateInput">Date</label>
+            <input id="leaveDateInput" type="date" required />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary">Envoyer</button>
           </div>
         </form>
 
-        <div style="margin-top:1.5rem;">
-          <h3 style="margin-bottom:0.75rem;">Mes demandes récentes</h3>
-          <div id="persMyLeavesList"></div>
+        <div style="margin-top:1.1rem;">
+          <div class="muted" style="margin-bottom:0.45rem; font-weight:600;">Mes demandes :</div>
+          <div id="personnelLeavesList" class="list-stack"></div>
         </div>
       </div>
     </section>
   </main>
 
-  <div id="toast"></div>
+  <div id="toast" class="toast"></div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { 
-      getAuth, 
-      signInWithEmailAndPassword, 
-      createUserWithEmailAndPassword, 
-      signOut, 
-      onAuthStateChanged 
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { 
-      getFirestore, 
-      doc, 
-      setDoc, 
-      getDoc, 
-      getDocs, 
-      addDoc, 
-      updateDoc, 
-      collection, 
-      query, 
-      where, 
-      onSnapshot, 
-      serverTimestamp 
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      collection,
+      query,
+      where,
+      onSnapshot,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // CONFIGURATION FIREBASE
     const firebaseConfig = {
       apiKey: "AIzaSyBUFKMC5ClCzhSjg-IvvpJdeBPpj4trxsg",
       authDomain: "planning-book-912fd.firebaseapp.com",
@@ -786,248 +933,338 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // Instance secondaire pour créer des comptes sans déconnecter l'admin actuel
-    const secondaryApp = initializeApp(firebaseConfig, "SecondaryWorker");
+    const secondaryApp = getApps().find((a) => a.name === "SecondaryAuth")
+      || initializeApp(firebaseConfig, "SecondaryAuth");
     const secondaryAuth = getAuth(secondaryApp);
 
-    let currentUserProfile = null;
-    let activeListeners = [];
-    let rhDepartmentsCache = [];
+    // ÉTAT GLOBAL
+    let currentUser = null;
+    let currentProfile = null;
+    let unsubs = [];
+    let rhDepartments = [];
+    let chefDepartments = [];
+    let currentChefDept = null;
+    let chefMembers = [];
+    let chefTeams = [];
+    let chatConstraints = [];
+    let lastNotifCount = 0;
 
-    // UTILITAIRES UI
-    function showToast(message, isError = false) {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.style.backgroundColor = isError ? "#dc2626" : "#0f2a5a";
-      toast.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.style.display = "none";
-      }, 4000);
+    // ÉLÉMENTS UI
+    const el = (id) => document.getElementById(id);
+
+    function showToast(msg, type = "success") {
+      const toast = el("toast");
+      toast.textContent = msg;
+      toast.className = `toast show ${type}`;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        toast.className = "toast";
+      }, 3600);
     }
 
-    function clearListeners() {
-      activeListeners.forEach(unsub => unsub());
-      activeListeners = [];
+    function escapeHtml(value = "") {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function switchView(viewId) {
-      ["viewLogin", "viewSuperAdmin", "viewRH", "viewChef", "viewPersonnel"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
+    function resetListeners() {
+      unsubs.forEach((fn) => {
+        try { fn(); } catch (_) {}
       });
-      document.getElementById(viewId).classList.remove("hidden");
+      unsubs = [];
+      lastNotifCount = 0;
     }
 
-    // GESTION DES ONGLETS
-    document.querySelectorAll(".nav-tab").forEach(tab => {
-      tab.addEventListener("click", () => {
-        const parent = tab.parentElement;
-        parent.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-
-        const section = parent.parentElement;
-        ["saCompaniesTab", "saConfigTab", "rhDeptsTab", "rhUsersTab", "rhNotifTab"].forEach(id => {
-          const el = section.querySelector("#" + id);
-          if (el) el.classList.add("hidden");
-        });
-        const target = section.querySelector("#" + tab.dataset.target);
-        if (target) target.classList.remove("hidden");
+    function showSection(sectionId) {
+      ["loginSection", "superAdminSection", "rhSection", "chefSection", "personnelSection"].forEach((id) => {
+        el(id).classList.toggle("hidden", id !== sectionId);
       });
-    });
-
-    // VÉRIFICATION SI SUPER ADMIN EXISTE DÉJÀ
-    async function checkSuperAdminExists() {
-      try {
-        const q = query(collection(db, "users"), where("role", "==", "super_admin"));
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          document.getElementById("superAdminSetupBox").classList.add("hidden");
-        }
-      } catch (e) {
-        console.warn("Vérification Super Admin :", e.message);
-      }
     }
-    checkSuperAdminExists();
 
-    // CRÉATION COMPTE SUPER ADMIN
-    document.getElementById("btnCreateSuperAdmin").addEventListener("click", async () => {
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
+    // CLOCHE DE NOTIFICATIONS
+    el("bellBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      el("notifDropdown").classList.toggle("open");
+    });
 
-      if (!email || password.length < 6) {
-        return showToast("Entrez votre email et un mot de passe (6 caractères min.) dans les champs ci-dessus.", true);
+    document.addEventListener("click", (e) => {
+      if (!el("notifContainer").contains(e.target)) {
+        el("notifDropdown").classList.remove("open");
       }
+    });
 
-      try {
-        const q = query(collection(db, "users"), where("role", "==", "super_admin"));
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          return showToast("Un compte Super Admin existe déjà.", true);
+    function triggerBellAnimation(count) {
+      const badge = el("notifBadge");
+      if (count > 0) {
+        badge.textContent = String(count);
+        badge.classList.add("visible", "badge-pop");
+        setTimeout(() => badge.classList.remove("badge-pop"), 360);
+        if (count > lastNotifCount) {
+          el("bellBtn").classList.remove("bell-ring");
+          void el("bellBtn").offsetWidth;
+          el("bellBtn").classList.add("bell-ring");
         }
-
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await setDoc(doc(db, "users", cred.user.uid), {
-          uid: cred.user.uid,
-          email: email,
-          role: "super_admin",
-          company: "SYSTEM",
-          dept: "ADMIN"
-        });
-        showToast("Compte Super Admin créé avec succès !");
-      } catch (err) {
-        showToast("Erreur : " + err.message, true);
+      } else {
+        badge.classList.remove("visible");
       }
-    });
+      lastNotifCount = count;
+    }
 
-    // CONNEXION
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const btn = document.getElementById("btnLoginSubmit");
+    async function createNotification({ company, dept = "", toRole, message }) {
+      await addDoc(collection(db, "notifications"), {
+        company,
+        dept,
+        toRole,
+        message,
+        read: false,
+        createdAt: serverTimestamp()
+      });
+    }
 
-      btn.disabled = true;
-      btn.innerHTML = '<span class="loader"></span> Connexion...';
-
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        showToast("Identifiants incorrects ou compte inexistant.", true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Se connecter";
-      }
-    });
-
-    // DÉCONNEXION
-    document.getElementById("btnLogout").addEventListener("click", async () => {
-      clearListeners();
-      await signOut(auth);
-      showToast("Vous êtes déconnecté.");
-    });
-
-    // GESTION DE L'ÉTAT D'AUTHENTIFICATION
-    onAuthStateChanged(auth, async (user) => {
-      clearListeners();
-
-      if (!user) {
-        currentUserProfile = null;
-        document.getElementById("headerUserArea").style.display = "none";
-        switchView("viewLogin");
+    function subscribeNotifications() {
+      if (!currentProfile || currentProfile.role === "super_admin") {
+        el("notifContainer").classList.add("hidden");
         return;
       }
 
+      el("notifContainer").classList.remove("hidden");
+      const q = query(
+        collection(db, "notifications"),
+        where("company", "==", currentProfile.company),
+        where("toRole", "==", currentProfile.role)
+      );
+
+      const unsub = onSnapshot(q, (snap) => {
+        const items = [];
+        snap.forEach((docSnap) => {
+          const data = { id: docSnap.id, ...docSnap.data() };
+          if (currentProfile.role === "chef" && data.dept && chefDepartments.length > 0) {
+            const names = chefDepartments.map((d) => d.name.toLowerCase());
+            if (!names.includes(data.dept.toLowerCase())) return;
+          }
+          if (currentProfile.role === "personnel" && data.dept && currentProfile.dept) {
+            if (data.dept.toLowerCase() !== currentProfile.dept.toLowerCase()) return;
+          }
+          items.push(data);
+        });
+
+        items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        const unread = items.filter((i) => !i.read);
+        triggerBellAnimation(unread.length);
+
+        const list = el("notifList");
+        list.innerHTML = "";
+        if (!items.length) {
+          list.innerHTML = `<p class="muted">Aucune notification.</p>`;
+          return;
+        }
+
+        items.slice(0, 20).forEach((item) => {
+          const row = document.createElement("div");
+          row.className = `notif-item ${item.read ? "" : "unread"}`;
+          row.innerHTML = `<span>${escapeHtml(item.message)}</span>`;
+          if (!item.read) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-outline btn-sm";
+            btn.textContent = "Lu";
+            btn.addEventListener("click", async () => {
+              await updateDoc(doc(db, "notifications", item.id), { read: true });
+            });
+            row.appendChild(btn);
+          }
+          list.appendChild(row);
+        });
+      });
+
+      unsubs.push(unsub);
+    }
+
+    el("markAllReadBtn").addEventListener("click", async () => {
+      if (!currentProfile) return;
+      const q = query(
+        collection(db, "notifications"),
+        where("company", "==", currentProfile.company),
+        where("toRole", "==", currentProfile.role),
+        where("read", "==", false)
+      );
+      const { getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      const snap = await getDocs(q);
+      await Promise.all(snap.docs.map((d) => updateDoc(doc(db, "notifications", d.id), { read: true })));
+    });
+
+    // CONNEXION & SUPER ADMIN INITIAL
+    el("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = el("loginEmail").value.trim();
+      const password = el("loginPassword").value;
+      el("loginSubmitBtn").disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        showToast("Connexion impossible : " + err.message, "error");
+      } finally {
+        el("loginSubmitBtn").disabled = false;
+      }
+    });
+
+    el("createSuperAdminBtn").addEventListener("click", async () => {
+      const email = el("loginEmail").value.trim();
+      const password = el("loginPassword").value;
+      if (!email || password.length < 6) {
+        return showToast("Saisissez un email et un mot de passe (6 caractères min.).", "error");
+      }
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          uid: cred.user.uid,
+          email,
+          role: "super_admin",
+          company: "",
+          dept: ""
+        });
+        showToast("Compte Super Admin créé.");
+      } catch (err) {
+        showToast("Erreur création Super Admin : " + err.message, "error");
+      }
+    });
+
+    el("logoutBtn").addEventListener("click", async () => {
+      resetListeners();
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      resetListeners();
+      if (!user) {
+        currentUser = null;
+        currentProfile = null;
+        el("userRoleBadge").classList.add("hidden");
+        el("userCompanyLabel").classList.add("hidden");
+        el("notifContainer").classList.add("hidden");
+        el("logoutBtn").classList.add("hidden");
+        showSection("loginSection");
+        return;
+      }
+
+      currentUser = user;
       try {
         const userSnap = await getDoc(doc(db, "users", user.uid));
         if (!userSnap.exists()) {
           await signOut(auth);
-          return showToast("Profil utilisateur introuvable dans la base.", true);
+          return showToast("Profil utilisateur introuvable.", "error");
         }
 
-        currentUserProfile = userSnap.data();
+        currentProfile = userSnap.data();
 
-        // Vérifier si la société est bloquée (pour RH, Chef, Personnel)
-        if (currentUserProfile.role !== "super_admin" && currentUserProfile.company) {
-          const compQ = query(collection(db, "companies"), where("name", "==", currentUserProfile.company));
+        // Vérifier blocage société
+        if (currentProfile.role !== "super_admin" && currentProfile.company) {
+          const compQ = query(collection(db, "companies"), where("name", "==", currentProfile.company));
+          const { getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
           const compSnap = await getDocs(compQ);
-          if (!compSnap.empty) {
-            const compData = compSnap.docs[0].data();
-            if (compData.blocked === true) {
-              await signOut(auth);
-              return showToast("Accès suspendu : votre société a été bloquée par l'administrateur.", true);
-            }
+          const blocked = compSnap.docs.some((d) => d.data().blocked === true);
+          if (blocked) {
+            await signOut(auth);
+            return showToast("Votre société est actuellement bloquée.", "error");
           }
         }
 
-        // Mise à jour Header
-        document.getElementById("headerUserArea").style.display = "flex";
-        document.getElementById("headerCompany").textContent = currentUserProfile.company !== "SYSTEM" ? currentUserProfile.company : "";
-        document.getElementById("headerRole").textContent = currentUserProfile.role.replace("_", " ");
+        el("userRoleBadge").textContent = currentProfile.role.toUpperCase();
+        el("userRoleBadge").classList.remove("hidden");
+        el("logoutBtn").classList.remove("hidden");
 
-        // Routage selon le rôle
-        switch (currentUserProfile.role) {
-          case "super_admin":
-            initSuperAdminDashboard();
-            break;
-          case "rh":
-            initRHDashboard();
-            break;
-          case "chef":
-            initChefDashboard();
-            break;
-          case "personnel":
-            initPersonnelDashboard();
-            break;
-          default:
-            await signOut(auth);
-            showToast("Rôle utilisateur non reconnu.", true);
+        if (currentProfile.company) {
+          el("userCompanyLabel").textContent = currentProfile.company;
+          el("userCompanyLabel").classList.remove("hidden");
+        } else {
+          el("userCompanyLabel").classList.add("hidden");
+        }
+
+        if (currentProfile.role === "super_admin") {
+          initSuperAdmin();
+        } else if (currentProfile.role === "rh") {
+          initRH();
+          subscribeNotifications();
+        } else if (currentProfile.role === "chef") {
+          initChef();
+        } else if (currentProfile.role === "personnel") {
+          initPersonnel();
+          subscribeNotifications();
+        } else {
+          await signOut(auth);
+          showToast("Rôle non reconnu.", "error");
         }
       } catch (err) {
-        showToast("Erreur de chargement du profil : " + err.message, true);
+        showToast("Erreur de session : " + err.message, "error");
       }
     });
 
     // ==========================================
-    // 1. LOGIQUE SUPER ADMIN
+    // 1. SUPER ADMIN
     // ==========================================
-    function initSuperAdminDashboard() {
-      switchView("viewSuperAdmin");
-
-      // Charger clé Gemini existante
-      getDoc(doc(db, "settings", "ai_config")).then(snap => {
-        if (snap.exists() && snap.data().geminiKey) {
-          document.getElementById("inputGeminiKey").value = snap.data().geminiKey;
-        }
+    document.querySelectorAll("[data-sa-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-sa-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.saTab;
+        el("saCompaniesTab").classList.toggle("hidden", tab !== "saCompaniesTab");
+        el("saSettingsTab").classList.toggle("hidden", tab !== "saSettingsTab");
       });
+    });
 
-      // Écoute temps réel des sociétés
-      const unsub = onSnapshot(collection(db, "companies"), (snapshot) => {
-        const tbody = document.getElementById("saCompaniesTableBody");
+    async function initSuperAdmin() {
+      showSection("superAdminSection");
+
+      const cfgSnap = await getDoc(doc(db, "settings", "gemini"));
+      if (cfgSnap.exists() && cfgSnap.data().apiKey) {
+        el("geminiApiKeyInput").value = cfgSnap.data().apiKey;
+      }
+
+      const knownIds = new Set();
+      const unsub = onSnapshot(collection(db, "companies"), (snap) => {
+        const tbody = el("companiesTableBody");
         tbody.innerHTML = "";
-        document.getElementById("saCompanyCount").textContent = `${snapshot.size} société(s)`;
-
-        snapshot.forEach(docSnap => {
+        snap.forEach((docSnap) => {
           const c = docSnap.data();
           const tr = document.createElement("tr");
+          if (!knownIds.has(docSnap.id)) {
+            tr.className = "anim-row";
+            knownIds.add(docSnap.id);
+          }
+          const isBlocked = !!c.blocked;
           tr.innerHTML = `
             <td><strong>${escapeHtml(c.name)}</strong></td>
             <td>${escapeHtml(c.rhEmail)}</td>
-            <td>
-              <span class="badge ${c.blocked ? 'badge-blocked' : 'badge-active'}">
-                ${c.blocked ? 'Bloquée' : 'Actif'}
-              </span>
-            </td>
-            <td>
-              <button class="btn btn-sm ${c.blocked ? 'btn-success' : 'btn-danger'}" data-id="${docSnap.id}" data-blocked="${c.blocked}">
-                ${c.blocked ? 'Débloquer' : 'Bloquer'}
-              </button>
-            </td>
+            <td><span class="status-pill ${isBlocked ? "status-blocked" : "status-active"}">${isBlocked ? "Bloquée" : "Actif"}</span></td>
+            <td></td>
           `;
-
-          tr.querySelector("button").addEventListener("click", async (e) => {
-            const id = e.target.dataset.id;
-            const currentlyBlocked = e.target.dataset.blocked === "true";
-            await updateDoc(doc(db, "companies", id), { blocked: !currentlyBlocked });
-            showToast(`Société ${!currentlyBlocked ? 'bloquée' : 'débloquée'}.`);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `btn btn-sm ${isBlocked ? "btn-success" : "btn-danger"}`;
+          btn.textContent = isBlocked ? "Débloquer" : "Bloquer";
+          btn.addEventListener("click", async () => {
+            await updateDoc(doc(db, "companies", docSnap.id), { blocked: !isBlocked });
+            showToast(!isBlocked ? "Société bloquée." : "Société débloquée.");
           });
-
+          tr.lastElementChild.appendChild(btn);
           tbody.appendChild(tr);
         });
       });
-      activeListeners.push(unsub);
+      unsubs.push(unsub);
     }
 
-    // Création société + RH
-    document.getElementById("formCreateCompany").addEventListener("submit", async (e) => {
+    el("createCompanyForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("compName").value.trim();
-      const rhEmail = document.getElementById("compRhEmail").value.trim();
-      const rhPass = document.getElementById("compRhPass").value;
-      const btn = document.getElementById("btnAddCompany");
+      const name = el("companyNameInput").value.trim();
+      const rhEmail = el("rhEmailInput").value.trim();
+      const rhPassword = el("rhPasswordInput").value;
+      if (!name || !rhEmail || rhPassword.length < 6) return;
 
-      btn.disabled = true;
       try {
-        const cred = await createUserWithEmailAndPassword(secondaryAuth, rhEmail, rhPass);
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, rhEmail, rhPassword);
         await signOut(secondaryAuth);
 
         await setDoc(doc(db, "users", cred.user.uid), {
@@ -1035,338 +1272,473 @@
           email: rhEmail,
           role: "rh",
           company: name,
-          dept: "RH"
+          dept: ""
         });
 
         await addDoc(collection(db, "companies"), {
-          name: name,
-          rhEmail: rhEmail,
+          name,
+          rhEmail,
           blocked: false,
           createdAt: serverTimestamp()
         });
 
         e.target.reset();
-        showToast(`Société "${name}" et compte RH créés !`);
+        showToast(`Société "${name}" créée.`);
       } catch (err) {
-        showToast("Erreur création société : " + err.message, true);
-      } finally {
-        btn.disabled = false;
+        showToast("Erreur création société : " + err.message, "error");
       }
     });
 
-    // Sauvegarde Clé API Gemini
-    document.getElementById("formGeminiKey").addEventListener("submit", async (e) => {
+    el("geminiKeyForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const key = document.getElementById("inputGeminiKey").value.trim();
+      const apiKey = el("geminiApiKeyInput").value.trim();
       try {
-        await setDoc(doc(db, "settings", "ai_config"), { geminiKey: key }, { merge: true });
-        showToast("Clé API Gemini enregistrée avec succès.");
+        await setDoc(doc(db, "settings", "gemini"), { apiKey }, { merge: true });
+        showToast("Clé API Gemini enregistrée.");
       } catch (err) {
-        showToast("Erreur sauvegarde clé : " + err.message, true);
+        showToast("Erreur sauvegarde clé : " + err.message, "error");
       }
     });
 
     // ==========================================
-    // 2. LOGIQUE RH
+    // 2. RH
     // ==========================================
-    function initRHDashboard() {
-      switchView("viewRH");
-      const myCompany = currentUserProfile.company;
+    function initRH() {
+      showSection("rhSection");
+      const knownDeptIds = new Set();
 
-      // Départements en temps réel
-      const qDepts = query(collection(db, "departments"), where("company", "==", myCompany));
-      const unsubDepts = onSnapshot(qDepts, (snapshot) => {
-        rhDepartmentsCache = [];
-        const staffSelect = document.getElementById("staffDeptSelect");
-        staffSelect.innerHTML = '<option value="">-- Choisir un département --</option>';
-
-        snapshot.forEach(docSnap => {
-          const d = { id: docSnap.id, ...docSnap.data() };
-          rhDepartmentsCache.push(d);
-          const opt = document.createElement("option");
-          opt.value = d.name;
-          opt.textContent = d.name;
-          staffSelect.appendChild(opt);
-        });
-        renderRHDepartmentsTable();
+      const q = query(collection(db, "departments"), where("company", "==", currentProfile.company));
+      const unsub = onSnapshot(q, (snap) => {
+        rhDepartments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderRHTable(knownDeptIds);
       });
-      activeListeners.push(unsubDepts);
-
-      // Notifications congés en temps réel
-      const qLeaves = query(collection(db, "leaves"), where("company", "==", myCompany));
-      const unsubLeaves = onSnapshot(qLeaves, (snapshot) => {
-        const container = document.getElementById("rhLeavesList");
-        container.innerHTML = "";
-        let pendingCount = 0;
-
-        if (snapshot.empty) {
-          container.innerHTML = '<p class="subtitle">Aucune demande de congé enregistrée.</p>';
-        }
-
-        snapshot.forEach(docSnap => {
-          const l = docSnap.data();
-          if (l.status === "En attente") pendingCount++;
-
-          const div = document.createElement("div");
-          div.className = "notif-item";
-          div.innerHTML = `
-            <div>
-              <span class="badge ${l.status === 'En attente' ? 'badge-pending' : (l.status === 'Accepté' ? 'badge-active' : 'badge-blocked')}">
-                ${l.status === 'En attente' ? 'Nouvelle demande' : l.status}
-              </span>
-              <strong style="margin-left:0.5rem;">${escapeHtml(l.type)}</strong> — Date : <strong>${escapeHtml(l.date)}</strong>
-              <div class="subtitle">Département : ${escapeHtml(l.dept || 'Non précisé')} | Employé : ${escapeHtml(l.employeeEmail || '')}</div>
-            </div>
-          `;
-          container.appendChild(div);
-        });
-
-        const badge = document.getElementById("rhNotifBadge");
-        if (pendingCount > 0) {
-          badge.textContent = pendingCount;
-          badge.classList.remove("hidden");
-        } else {
-          badge.classList.add("hidden");
-        }
-      });
-      activeListeners.push(unsubLeaves);
+      unsubs.push(unsub);
     }
 
-    function renderRHDepartmentsTable() {
-      const term = document.getElementById("rhSearchProgram").value.toLowerCase();
-      const tbody = document.getElementById("rhDeptsTableBody");
+    function renderRHTable(knownIds = new Set()) {
+      const term = el("rhSearchInput").value.trim().toLowerCase();
+      const tbody = el("rhDeptTableBody");
       tbody.innerHTML = "";
 
-      const filtered = rhDepartmentsCache.filter(d => 
-        d.name.toLowerCase().includes(term) || 
-        (d.program && d.program.toLowerCase().includes(term)) ||
-        d.chef.toLowerCase().includes(term)
-      );
+      const filtered = rhDepartments.filter((d) => {
+        const hay = `${d.name || ""} ${d.chef || ""} ${d.mode || ""} ${d.program || ""} ${d.status || ""}`.toLowerCase();
+        return hay.includes(term);
+      });
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Aucun département trouvé.</td></tr>';
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">Aucun département correspondant.</td></tr>`;
         return;
       }
 
-      filtered.forEach(d => {
+      filtered.forEach((d) => {
         const tr = document.createElement("tr");
+        if (!knownIds.has(d.id)) {
+          tr.className = "anim-row";
+          knownIds.add(d.id);
+        }
+        const isActive = d.status === "Actif";
         tr.innerHTML = `
           <td><strong>${escapeHtml(d.name)}</strong></td>
           <td>${escapeHtml(d.chef)}</td>
-          <td>${d.program ? `<div class="program-preview">${escapeHtml(d.program)}</div>` : '<span class="subtitle">Aucun programme généré</span>'}</td>
-          <td><span class="badge ${d.status === 'Actif' ? 'badge-active' : 'badge-pending'}">${escapeHtml(d.status || 'En attente')}</span></td>
+          <td>${escapeHtml(d.mode === "individuel" ? "Individuel" : "Équipe")}</td>
+          <td style="max-width:300px; white-space:pre-wrap;">${escapeHtml(d.program || "Non généré")}</td>
+          <td><span class="status-pill ${isActive ? "status-active" : "status-pending"}">${escapeHtml(d.status || "En attente")}</span></td>
         `;
         tbody.appendChild(tr);
       });
     }
 
-    document.getElementById("rhSearchProgram").addEventListener("input", renderRHDepartmentsTable);
+    el("rhSearchInput").addEventListener("input", () => renderRHTable());
 
-    // Création Département + Chef
-    document.getElementById("formCreateDept").addEventListener("submit", async (e) => {
+    el("createDeptForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const deptName = document.getElementById("deptName").value.trim();
-      const chefEmail = document.getElementById("deptChefEmail").value.trim();
-      const chefPass = document.getElementById("deptChefPass").value;
-      const btn = document.getElementById("btnAddDept");
+      const deptName = el("deptNameInput").value.trim();
+      const chefEmail = el("chefEmailInput").value.trim();
+      const chefPassword = el("chefPasswordInput").value;
+      if (!deptName || !chefEmail || chefPassword.length < 6) return;
 
-      btn.disabled = true;
       try {
-        const cred = await createUserWithEmailAndPassword(secondaryAuth, chefEmail, chefPass);
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, chefEmail, chefPassword);
         await signOut(secondaryAuth);
 
         await setDoc(doc(db, "users", cred.user.uid), {
           uid: cred.user.uid,
           email: chefEmail,
           role: "chef",
-          company: currentUserProfile.company,
+          company: currentProfile.company,
           dept: deptName
         });
 
         await addDoc(collection(db, "departments"), {
           name: deptName,
-          company: currentUserProfile.company,
+          company: currentProfile.company,
           chef: chefEmail,
+          mode: "equipe",
           program: "",
           status: "En attente",
           createdAt: serverTimestamp()
         });
 
         e.target.reset();
-        showToast(`Département "${deptName}" et compte Chef créés !`);
+        showToast(`Département "${deptName}" créé.`);
       } catch (err) {
-        showToast("Erreur création département : " + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    // Création Compte Personnel par le RH
-    document.getElementById("formCreateStaff").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const dept = document.getElementById("staffDeptSelect").value;
-      const email = document.getElementById("staffEmail").value.trim();
-      const pass = document.getElementById("staffPass").value;
-      const btn = document.getElementById("btnAddStaff");
-
-      btn.disabled = true;
-      try {
-        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, pass);
-        await signOut(secondaryAuth);
-
-        await setDoc(doc(db, "users", cred.user.uid), {
-          uid: cred.user.uid,
-          email: email,
-          role: "personnel",
-          company: currentUserProfile.company,
-          dept: dept
-        });
-
-        e.target.reset();
-        showToast(`Compte Personnel créé pour ${email}.`);
-      } catch (err) {
-        showToast("Erreur création employé : " + err.message, true);
-      } finally {
-        btn.disabled = false;
+        showToast("Erreur création département : " + err.message, "error");
       }
     });
 
     // ==========================================
-    // 3. LOGIQUE CHEF
+    // 3. CHEF
     // ==========================================
-    let chefDeptsMap = {};
-
-    function initChefDashboard() {
-      switchView("viewChef");
-      const myCompany = currentUserProfile.company;
-      const myEmail = currentUserProfile.email;
-
-      // Charger les départements gérés par ce Chef dans sa société
-      const qDepts = query(
-        collection(db, "departments"), 
-        where("company", "==", myCompany),
-        where("chef", "==", myEmail)
+    function initChef() {
+      showSection("chefSection");
+      const q = query(
+        collection(db, "departments"),
+        where("company", "==", currentProfile.company),
+        where("chef", "==", currentProfile.email)
       );
 
-      const unsubDepts = onSnapshot(qDepts, (snapshot) => {
-        const select = document.getElementById("chefDeptSelect");
+      const unsub = onSnapshot(q, (snap) => {
+        chefDepartments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const select = el("chefDeptSelect");
+        const prevVal = currentChefDept?.id || select.value;
         select.innerHTML = "";
-        chefDeptsMap = {};
 
-        snapshot.forEach(docSnap => {
-          const data = { id: docSnap.id, ...docSnap.data() };
-          chefDeptsMap[data.name] = data;
+        chefDepartments.forEach((d) => {
           const opt = document.createElement("option");
-          opt.value = data.name;
-          opt.textContent = data.name;
+          opt.value = d.id;
+          opt.textContent = d.name;
           select.appendChild(opt);
         });
 
-        updateChefProgramDisplay();
+        if (chefDepartments.length) {
+          const chosen = chefDepartments.find((d) => d.id === prevVal) || chefDepartments[0];
+          select.value = chosen.id;
+          selectChefDepartment(chosen);
+        } else {
+          currentChefDept = null;
+          el("chefProgramOutput").classList.add("hidden");
+        }
+
+        subscribeNotifications();
       });
-      activeListeners.push(unsubDepts);
+      unsubs.push(unsub);
+    }
 
-      // Demandes de congés de la société / département
-      const qLeaves = query(collection(db, "leaves"), where("company", "==", myCompany));
-      const unsubLeaves = onSnapshot(qLeaves, (snapshot) => {
-        const container = document.getElementById("chefLeavesList");
-        container.innerHTML = "";
+    let chefSubUnsubs = [];
+    function clearChefSubListeners() {
+      chefSubUnsubs.forEach((fn) => {
+        try { fn(); } catch (_) {}
+      });
+      chefSubUnsubs = [];
+    }
 
-        const chefDeptNames = Object.keys(chefDeptsMap);
-        let count = 0;
+    function selectChefDepartment(dept) {
+      clearChefSubListeners();
+      currentChefDept = dept;
+      applyChefModeUI(dept.mode || "equipe");
 
-        snapshot.forEach(docSnap => {
-          const l = docSnap.data();
-          if (chefDeptNames.length > 0 && l.dept && !chefDeptNames.includes(l.dept)) return;
-          count++;
+      if (dept.program) {
+        el("chefProgramOutput").textContent = dept.program;
+        el("chefProgramOutput").classList.remove("hidden");
+      } else {
+        el("chefProgramOutput").classList.add("hidden");
+      }
 
-          const div = document.createElement("div");
-          div.className = "notif-item";
-          div.innerHTML = `
+      const knownMemberIds = new Set();
+      const qMembers = query(
+        collection(db, "members"),
+        where("company", "==", currentProfile.company),
+        where("dept", "==", dept.name)
+      );
+      const u1 = onSnapshot(qMembers, (snap) => {
+        chefMembers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderChefMembers(knownMemberIds);
+        syncTeamMembersSelect();
+      });
+
+      const qTeams = query(
+        collection(db, "teams"),
+        where("dept", "==", dept.name)
+      );
+      const u2 = onSnapshot(qTeams, (snap) => {
+        chefTeams = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderChefTeams();
+        syncTeamSelect();
+      });
+
+      const qLeaves = query(
+        collection(db, "leaves"),
+        where("company", "==", currentProfile.company),
+        where("dept", "==", dept.name)
+      );
+      const u3 = onSnapshot(qLeaves, (snap) => {
+        const list = el("chefLeavesList");
+        list.innerHTML = "";
+        const leaves = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!leaves.length) {
+          list.innerHTML = `<p class="muted">Aucune demande de congé pour ce département.</p>`;
+          return;
+        }
+        leaves.forEach((lv) => {
+          const row = document.createElement("div");
+          row.className = "list-row anim-fade";
+          row.innerHTML = `
             <div>
-              <strong>${escapeHtml(l.type)}</strong> — Date : <strong>${escapeHtml(l.date)}</strong>
-              <div class="subtitle">Employé : ${escapeHtml(l.employeeEmail || 'Personnel')} | Dépt : ${escapeHtml(l.dept || '')}</div>
-              <div style="margin-top:0.3rem;">
-                <span class="badge ${l.status === 'En attente' ? 'badge-pending' : (l.status === 'Accepté' ? 'badge-active' : 'badge-blocked')}">
-                  ${escapeHtml(l.status)}
-                </span>
-              </div>
-            </div>
-            <div style="display:flex; gap:0.5rem;">
-              ${l.status === "En attente" ? `
-                <button class="btn btn-success btn-sm btn-accept" data-id="${docSnap.id}">Accepter</button>
-                <button class="btn btn-danger btn-sm btn-refuse" data-id="${docSnap.id}">Refuser</button>
-              ` : ''}
+              <strong>${escapeHtml(lv.memberName || "Personnel")}</strong> — ${escapeHtml(lv.type)} (${escapeHtml(lv.date)})
+              <span class="status-pill ${lv.status === "Accepté" ? "status-active" : lv.status === "Refusé" ? "status-blocked" : "status-pending"}" style="margin-left:0.4rem;">${escapeHtml(lv.status)}</span>
             </div>
           `;
+          if (lv.status === "En attente") {
+            const actions = document.createElement("div");
+            actions.style.display = "flex";
+            actions.style.gap = "0.4rem";
 
-          const btnAcc = div.querySelector(".btn-accept");
-          const btnRef = div.querySelector(".btn-refuse");
+            const accBtn = document.createElement("button");
+            accBtn.type = "button";
+            accBtn.className = "btn btn-success btn-sm";
+            accBtn.textContent = "Accepter";
+            accBtn.addEventListener("click", () => handleLeaveDecision(lv, "Accepté"));
 
-          if (btnAcc) {
-            btnAcc.addEventListener("click", async () => {
-              await updateDoc(doc(db, "leaves", docSnap.id), { status: "Accepté" });
-              showToast("Demande de congé acceptée.");
-            });
+            const refBtn = document.createElement("button");
+            refBtn.type = "button";
+            refBtn.className = "btn btn-danger btn-sm";
+            refBtn.textContent = "Refuser";
+            refBtn.addEventListener("click", () => handleLeaveDecision(lv, "Refusé"));
+
+            actions.append(accBtn, refBtn);
+            row.appendChild(actions);
           }
-          if (btnRef) {
-            btnRef.addEventListener("click", async () => {
-              await updateDoc(doc(db, "leaves", docSnap.id), { status: "Refusé" });
-              showToast("Demande de congé refusée.");
-            });
-          }
-
-          container.appendChild(div);
+          list.appendChild(row);
         });
-
-        if (count === 0) {
-          container.innerHTML = '<p class="subtitle">Aucune demande de congé pour votre équipe.</p>';
-        }
       });
-      activeListeners.push(unsubLeaves);
+
+      chefSubUnsubs.push(u1, u2, u3);
     }
 
-    function updateChefProgramDisplay() {
-      const selectedDept = document.getElementById("chefDeptSelect").value;
-      const deptObj = chefDeptsMap[selectedDept];
-      const wrapper = document.getElementById("chefProgramResultWrapper");
-      const output = document.getElementById("chefProgramOutput");
+    async function handleLeaveDecision(leaveItem, decision) {
+      await updateDoc(doc(db, "leaves", leaveItem.id), { status: decision });
+      await createNotification({
+        company: currentProfile.company,
+        dept: leaveItem.dept || currentChefDept.name,
+        toRole: "personnel",
+        message: decision === "Accepté" ? "Ton congé a été accepté" : "Ton congé a été refusé"
+      });
+      showToast(`Demande ${decision.toLowerCase()}.`);
+    }
 
-      if (deptObj && deptObj.program) {
-        output.textContent = deptObj.program;
-        wrapper.classList.remove("hidden");
-      } else {
-        wrapper.classList.add("hidden");
+    function applyChefModeUI(mode) {
+      const isTeam = mode !== "individuel";
+      el("modeEquipeBtn").classList.toggle("active", isTeam);
+      el("modeIndividuelBtn").classList.toggle("active", !isTeam);
+      el("memberTeamField").classList.toggle("hidden", !isTeam);
+      el("teamBlockCard").classList.toggle("hidden", !isTeam);
+    }
+
+    async function setChefMode(mode) {
+      if (!currentChefDept) return;
+      applyChefModeUI(mode);
+      await updateDoc(doc(db, "departments", currentChefDept.id), { mode });
+      showToast(`Mode ${mode === "individuel" ? "Individuel" : "Équipe"} activé.`);
+    }
+
+    el("modeEquipeBtn").addEventListener("click", () => setChefMode("equipe"));
+    el("modeIndividuelBtn").addEventListener("click", () => setChefMode("individuel"));
+
+    el("chefDeptSelect").addEventListener("change", (e) => {
+      const found = chefDepartments.find((d) => d.id === e.target.value);
+      if (found) selectChefDepartment(found);
+    });
+
+    function syncTeamSelect() {
+      const sel = el("memberTeamSelect");
+      sel.innerHTML = `<option value="">-- Aucune équipe --</option>`;
+      chefTeams.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t.name;
+        opt.textContent = t.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function syncTeamMembersSelect() {
+      const sel = el("teamMembersSelect");
+      sel.innerHTML = "";
+      chefMembers.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.name;
+        opt.textContent = `${m.name} (${m.poste})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderChefMembers(knownIds = new Set()) {
+      const term = el("chefSearchInput").value.trim().toLowerCase();
+      const tbody = el("chefMembersTableBody");
+      tbody.innerHTML = "";
+
+      const filtered = chefMembers.filter((m) =>
+        `${m.name || ""} ${m.poste || ""} ${m.equipe || ""}`.toLowerCase().includes(term)
+      );
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="3" class="muted">Aucun membre inscrit.</td></tr>`;
+        return;
       }
+
+      filtered.forEach((m) => {
+        const tr = document.createElement("tr");
+        if (!knownIds.has(m.id)) {
+          tr.className = "anim-row";
+          knownIds.add(m.id);
+        }
+        tr.innerHTML = `
+          <td>${escapeHtml(m.name)}</td>
+          <td>${escapeHtml(m.poste)}</td>
+          <td>${escapeHtml(currentChefDept?.mode === "individuel" ? "Individuel" : (m.equipe || "-"))}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
-    document.getElementById("chefDeptSelect").addEventListener("change", updateChefProgramDisplay);
+    function renderChefTeams() {
+      const term = el("chefSearchInput").value.trim().toLowerCase();
+      const wrap = el("chefTeamsList");
+      wrap.innerHTML = "";
 
-    // Génération IA Gemini
-    document.getElementById("formGenerateAI").addEventListener("submit", async (e) => {
+      const filtered = chefTeams.filter((t) =>
+        `${t.name || ""} ${(t.members || []).join(" ")}`.toLowerCase().includes(term)
+      );
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<p class="muted">Aucune équipe créée.</p>`;
+        return;
+      }
+
+      filtered.forEach((t) => {
+        const div = document.createElement("div");
+        div.className = "list-row anim-fade";
+        div.innerHTML = `<strong>${escapeHtml(t.name)}</strong><span class="muted">${escapeHtml((t.members || []).join(", "))}</span>`;
+        wrap.appendChild(div);
+      });
+    }
+
+    el("chefSearchInput").addEventListener("input", () => {
+      renderChefMembers();
+      renderChefTeams();
+    });
+
+    el("addMemberForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const dept = document.getElementById("chefDeptSelect").value;
-      const constraints = document.getElementById("chefConstraints").value.trim();
-      const btn = document.getElementById("btnGenerateAI");
-
-      if (!dept || !chefDeptsMap[dept]) {
-        return showToast("Veuillez sélectionner un département valide.", true);
-      }
-
-      btn.disabled = true;
-      btn.innerHTML = '<span class="loader"></span> Génération IA en cours...';
+      if (!currentChefDept) return;
+      const name = el("memberNameInput").value.trim();
+      const email = el("memberEmailInput").value.trim();
+      const poste = el("memberPosteInput").value.trim();
+      const equipe = currentChefDept.mode === "individuel" ? "" : el("memberTeamSelect").value;
 
       try {
-        const configSnap = await getDoc(doc(db, "settings", "ai_config"));
-        const apiKey = configSnap.exists() ? configSnap.data().geminiKey : null;
+        await addDoc(collection(db, "members"), {
+          name,
+          email,
+          poste,
+          equipe,
+          dept: currentChefDept.name,
+          company: currentProfile.company
+        });
+        e.target.reset();
+        showToast(`Membre "${name}" ajouté.`);
+      } catch (err) {
+        showToast("Erreur ajout membre : " + err.message, "error");
+      }
+    });
 
-        if (!apiKey) {
-          throw new Error("La clé API Gemini n'a pas encore été configurée par le Super Admin.");
-        }
+    el("createTeamForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentChefDept) return;
+      const name = el("teamNameInput").value.trim();
+      const selected = Array.from(el("teamMembersSelect").selectedOptions).map((o) => o.value);
+      if (!name) return;
 
-        const promptFinal = `Tu es expert planning, département: ${dept}, contraintes: ${constraints}, génère programme Lun-Sam clair, programme collectif + individuel, en français, avec listes`;
+      try {
+        await addDoc(collection(db, "teams"), {
+          name,
+          dept: currentChefDept.name,
+          members: selected
+        });
+        e.target.reset();
+        showToast(`Équipe "${name}" créée.`);
+      } catch (err) {
+        showToast("Erreur création équipe : " + err.message, "error");
+      }
+    });
 
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+    // CHAT IA & GÉNÉRATION GEMINI
+    function appendChatBubble(text, sender) {
+      const div = document.createElement("div");
+      div.className = `chat-msg ${sender}`;
+      div.textContent = text;
+      el("aiChatBox").appendChild(div);
+      el("aiChatBox").scrollTop = el("aiChatBox").scrollHeight;
+    }
+
+    el("aiChatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = el("aiChatInput").value.trim();
+      if (!msg) return;
+      el("aiChatInput").value = "";
+      appendChatBubble(msg, "user");
+      chatConstraints.push(msg);
+
+      const cfgSnap = await getDoc(doc(db, "settings", "gemini"));
+      const apiKey = cfgSnap.exists() ? cfgSnap.data().apiKey : "";
+
+      if (!apiKey) {
+        appendChatBubble(`Contrainte notée : « ${msg} ». Tu veux que je régénère ?`, "ai");
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `Tu es un assistant planning concis en français. Le Chef dit : "${msg}". Reformule brièvement la contrainte prise en compte et demande s'il souhaite régénérer le planning.`
+              }]
+            }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || `Ok, j'ai bien noté : "${msg}". Tu veux que je régénère ?`;
+        appendChatBubble(reply, "ai");
+      } catch (_) {
+        appendChatBubble(`Ok, j'ai bien noté : "${msg}". Tu veux que je régénère ?`, "ai");
+      }
+    });
+
+    el("generateGeminiBtn").addEventListener("click", async () => {
+      if (!currentChefDept) return showToast("Sélectionnez un département.", "error");
+
+      const cfgSnap = await getDoc(doc(db, "settings", "gemini"));
+      const apiKey = cfgSnap.exists() ? cfgSnap.data().apiKey : "";
+      if (!apiKey) {
+        return showToast("Configurez d'abord la clé API Gemini dans l'espace Super Admin.", "error");
+      }
+
+      const mode = currentChefDept.mode || "equipe";
+      const membersList = chefMembers.map((m) => `${m.name} (${m.poste}${m.equipe ? ", " + m.equipe : ""})`).join(", ") || "Aucun";
+      const teamsList = mode === "individuel"
+        ? "Aucune (Mode Individuel)"
+        : (chefTeams.map((t) => `${t.name}: ${(t.members || []).join("/")}`).join(" ; ") || "Aucune");
+      const chatText = chatConstraints.join(" | ") || "Aucune contrainte particulière";
+
+      const promptFinal = `Tu es expert planning, département: ${currentChefDept.name}, mode: ${mode}, membres: ${membersList}, équipes: ${teamsList}, contraintes: ${chatText}, génère programme Lun-Sam clair, programme collectif + individuel, en français, avec listes`;
+
+      el("generateGeminiBtn").disabled = true;
+      el("aiLoader").classList.add("active");
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1374,158 +1746,143 @@
           })
         });
 
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message || "Erreur lors de l'appel à l'API Gemini.");
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || "Erreur API Gemini");
         }
 
-        const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!generatedText) {
-          throw new Error("Réponse vide de l'IA.");
+        const programText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!programText) {
+          throw new Error("Réponse vide de Gemini");
         }
 
-        // Enregistrement automatique dans Firestore
-        const deptDocId = chefDeptsMap[dept].id;
-        await updateDoc(doc(db, "departments", deptDocId), {
-          program: generatedText,
+        await updateDoc(doc(db, "departments", currentChefDept.id), {
+          program: programText,
           status: "Actif"
         });
 
-        document.getElementById("chefProgramOutput").textContent = generatedText;
-        document.getElementById("chefProgramResultWrapper").classList.remove("hidden");
-        showToast("Planning généré et publié en temps réel !");
+        await createNotification({
+          company: currentProfile.company,
+          dept: currentChefDept.name,
+          toRole: "rh",
+          message: `Nouveau programme créé (${currentChefDept.name})`
+        });
+
+        el("chefProgramOutput").textContent = programText;
+        el("chefProgramOutput").classList.remove("hidden");
+        appendChatBubble("Planning généré et enregistré avec succès.", "ai");
+        showToast("Programme généré et publié.");
       } catch (err) {
-        showToast(err.message, true);
+        showToast("Erreur génération IA : " + err.message, "error");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Générer avec la vraie IA Gemini";
+        el("generateGeminiBtn").disabled = false;
+        el("aiLoader").classList.remove("active");
       }
     });
 
     // ==========================================
-    // 4. LOGIQUE PERSONNEL
+    // 4. PERSONNEL
     // ==========================================
-    function initPersonnelDashboard() {
-      switchView("viewPersonnel");
-      if (currentUserProfile.dept) {
-        document.getElementById("persDeptInput").value = currentUserProfile.dept;
-        fetchDepartmentProgram(currentUserProfile.dept);
+    function initPersonnel() {
+      showSection("personnelSection");
+      if (currentProfile.dept) {
+        el("personnelDeptInput").value = currentProfile.dept;
       }
 
-      // Historique des demandes de congé de cet employé
-      const qMyLeaves = query(
+      const q = query(
         collection(db, "leaves"),
-        where("company", "==", currentUserProfile.company),
-        where("employeeEmail", "==", currentUserProfile.email)
+        where("company", "==", currentProfile.company),
+        where("memberEmail", "==", currentProfile.email)
       );
-
-      const unsub = onSnapshot(qMyLeaves, (snapshot) => {
-        const list = document.getElementById("persMyLeavesList");
+      const unsub = onSnapshot(q, (snap) => {
+        const list = el("personnelLeavesList");
         list.innerHTML = "";
-        if (snapshot.empty) {
-          list.innerHTML = '<p class="subtitle">Aucune demande envoyée.</p>';
+        if (snap.empty) {
+          list.innerHTML = `<p class="muted">Aucune demande envoyée.</p>`;
           return;
         }
-        snapshot.forEach(docSnap => {
-          const l = docSnap.data();
-          const div = document.createElement("div");
-          div.className = "notif-item";
-          div.innerHTML = `
-            <div>
-              <strong>${escapeHtml(l.type)}</strong> — Date : <strong>${escapeHtml(l.date)}</strong>
-            </div>
-            <span class="badge ${l.status === 'En attente' ? 'badge-pending' : (l.status === 'Accepté' ? 'badge-active' : 'badge-blocked')}">
-              ${escapeHtml(l.status)}
-            </span>
+        snap.forEach((docSnap) => {
+          const lv = docSnap.data();
+          const row = document.createElement("div");
+          row.className = "list-row anim-fade";
+          row.innerHTML = `
+            <span><strong>${escapeHtml(lv.type)}</strong> — ${escapeHtml(lv.date)} (${escapeHtml(lv.dept || "")})</span>
+            <span class="status-pill ${lv.status === "Accepté" ? "status-active" : lv.status === "Refusé" ? "status-blocked" : "status-pending"}">${escapeHtml(lv.status)}</span>
           `;
-          list.appendChild(div);
+          list.appendChild(row);
         });
       });
-      activeListeners.push(unsub);
+      unsubs.push(unsub);
     }
 
-    async function fetchDepartmentProgram(deptName) {
-      const cleanDept = deptName.trim();
-      if (!cleanDept) return showToast("Veuillez saisir le nom de votre département.", true);
+    el("viewMyProgramBtn").addEventListener("click", async () => {
+      const deptName = el("personnelDeptInput").value.trim();
+      if (!deptName) return showToast("Tape le nom de ton département.", "error");
 
-      try {
-        const q = query(
-          collection(db, "departments"),
-          where("company", "==", currentUserProfile.company)
-        );
-        const snap = await getDocs(q);
-        let found = null;
+      const { getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      const q = query(collection(db, "departments"), where("company", "==", currentProfile.company));
+      const snap = await getDocs(q);
+      const match = snap.docs.map((d) => d.data()).find((d) => (d.name || "").toLowerCase() === deptName.toLowerCase());
 
-        snap.forEach(d => {
-          if (d.data().name.toLowerCase() === cleanDept.toLowerCase()) {
-            found = d.data();
-          }
-        });
-
-        const displayBox = document.getElementById("persProgramDisplay");
-        const contentBox = document.getElementById("persProgramContent");
-
-        if (!found) {
-          displayBox.classList.add("hidden");
-          return showToast("Département introuvable dans votre société.", true);
-        }
-
-        contentBox.textContent = found.program || "Aucun planning n'a encore été publié pour ce département.";
-        displayBox.classList.remove("hidden");
-      } catch (err) {
-        showToast("Erreur récupération planning : " + err.message, true);
+      const box = el("personnelProgramBox");
+      if (!match) {
+        box.classList.add("hidden");
+        return showToast("Département introuvable dans cette société.", "error");
       }
-    }
 
-    document.getElementById("btnViewMyProgram").addEventListener("click", () => {
-      const dept = document.getElementById("persDeptInput").value;
-      fetchDepartmentProgram(dept);
+      const modeLabel = match.mode === "individuel"
+        ? "Mode Individuel — Programme individuel :"
+        : "Mode Équipe — Programme d'équipe & individuel :";
+
+      box.textContent = `${modeLabel}\n\n${match.program || "Aucun programme publié pour le moment."}`;
+      box.classList.remove("hidden");
     });
 
-    // Soumission demande de congé
-    document.getElementById("formRequestLeave").addEventListener("submit", async (e) => {
+    el("leaveRequestForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const type = document.getElementById("leaveType").value;
-      const date = document.getElementById("leaveDate").value;
-      const dept = document.getElementById("persDeptInput").value.trim() || currentUserProfile.dept;
-      const btn = document.getElementById("btnSubmitLeave");
+      const type = el("leaveTypeInput").value;
+      const date = el("leaveDateInput").value;
+      const dept = el("personnelDeptInput").value.trim() || currentProfile.dept || "";
+      if (!date) return;
 
-      btn.disabled = true;
       try {
+        const memberName = currentProfile.email.split("@")[0];
         await addDoc(collection(db, "leaves"), {
-          company: currentUserProfile.company,
-          dept: dept,
-          employeeEmail: currentUserProfile.email,
-          type: type,
-          date: date,
+          company: currentProfile.company,
+          dept,
+          memberName,
+          memberEmail: currentProfile.email,
+          type,
+          date,
           status: "En attente",
           createdAt: serverTimestamp()
         });
+
+        await createNotification({
+          company: currentProfile.company,
+          dept,
+          toRole: "chef",
+          message: `Nouvelle demande de congé (${memberName})`
+        });
+
+        await createNotification({
+          company: currentProfile.company,
+          dept,
+          toRole: "rh",
+          message: `Nouvelle demande de congé (${memberName})`
+        });
+
         e.target.reset();
-        showToast("Votre demande de congé a été envoyée.");
+        showToast("Demande envoyée.");
       } catch (err) {
-        showToast("Erreur lors de l'envoi : " + err.message, true);
-      } finally {
-        btn.disabled = false;
+        showToast("Erreur envoi demande : " + err.message, "error");
       }
     });
 
-    // Sécurité XSS basique
-    function escapeHtml(str) {
-      if (!str) return "";
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    // ENREGISTREMENT SERVICE WORKER PWA
+    // SERVICE WORKER PWA
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(err => {
-          console.warn("SW registration failed:", err);
-        });
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
   </script>
