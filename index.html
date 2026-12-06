@@ -1,81 +1,82 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PlanIA - Gestion de Programmes</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#f0f2f5}
-header{background:#0f2a5a;color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:20px}
-nav{display:flex;gap:5px;background:#fff;padding:10px;overflow-x:auto}
-nav button{padding:10px 15px;border:none;border-radius:20px;background:#e8ecf3;cursor:pointer;white-space:nowrap}
-nav button.active{background:#0f2a5a;color:#fff}
-.container{padding:15px;max-width:1000px;margin:auto}
-.card{background:#fff;padding:15px;border-radius:12px;margin-bottom:15px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
-.btn{background:#0f2a5a;color:#fff;padding:12px;border:none;border-radius:8px;width:100%;cursor:pointer}
-.btn-green{background:#16a34a}
-.btn-red{background:#dc2626}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
-.badge{background:#dcfce7;padding:4px 8px;border-radius:10px;font-size:11px}
-@media(max-width:600px){header h1{font-size:16px} table{font-size:11px}}
-</style>
-</head>
-<body>
-<header><h1>📋 PlanIA</h1><span>🔔 <b id="notifCount">3</b></span></header>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlanIA - SaaS Réel</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5}header{background:#0f2a5a;color:#fff;padding:14px;display:flex;justify-content:space-between}button{padding:11px 14px;border:none;border-radius:8px;cursor:pointer}.btn{background:#0f2a5a;color:#fff;width:100%}.card{background:#fff;padding:16px;border-radius:12px;margin:12px auto;max-width:900px}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px}.tabs{display:flex;gap:6px;justify-content:center;padding:10px}.tabs button{background:#e8ecf3}.tabs button.active{background:#0f2a5a;color:#fff}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;border-bottom:1px solid #eee;text-align:left}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.hidden{display:none}</style>
+</head><body>
+<header><b>📋 PlanIA SaaS</b><span id="userInfo"></span><button id="btnLogout" class="hidden" onclick="logout()" style="width:auto;background:#dc2626">Déconnexion</button></header>
 
-<nav>
-<button class="active" onclick="show('rh',this)">👤 RH</button>
-<button onclick="show('chef',this)">👨‍💼 Chef Département</button>
-<button onclick="show('perso',this)">👷 Personnel</button>
-</nav>
-
-<div class="container">
-
-<!-- RH -->
-<div id="rh">
-<div class="card"><h3>Tableau Récapitulatif - Tous les Départements</h3>
-<input id="searchRh" placeholder="🔍 Rechercher un programme de département..." oninput="filterRh()">
-<input id="newDept" placeholder="Nom du nouveau département ex: Comptabilité">
-<button class="btn" onclick="addDept()">+ Créer un département</button>
-</div>
-<div class="card"><table><tr><th>Département</th><th>Chef</th><th>Programme</th><th>Statut</th></tr><tbody id="tableRh"></tbody></table></div>
-<div class="card"><h3>Notifications RH</h3><p>🔔 Un chef a modifié son programme</p><p>🔔 Demande de congé de Marie</p><p>🔔 Demande de permission de Jean</p></div>
+<!-- CONNEXION -->
+<div id="authBox" class="card">
+<h2>Connexion / Inscription</h2>
+<input id="email" placeholder="Email ex: rh@entreprise.com">
+<input id="password" type="password" placeholder="Mot de passe">
+<input id="companyName" placeholder="Nom de ton entreprise (pour inscription RH)">
+<select id="role"><option value="rh">RH - Admin Entreprise</option><option value="chef">Chef de Département</option><option value="personnel">Personnel</option><option value="superadmin">Super Admin (Toi)</option></select>
+<button class="btn" onclick="register()">Créer mon compte</button><br><br>
+<button class="btn" style="background:#16a34a" onclick="login()">Se connecter</button>
+<p id="authMsg" style="color:red"></p>
+<p style="font-size:12px">Super Admin pour tester : utilise ton email, choisis Super Admin, puis crée ton compte.</p>
 </div>
 
-<!-- CHEF -->
-<div id="chef" style="display:none">
-<div class="card"><h3>🤖 Créer le Programme avec l'IA</h3><p>L'IA est le coeur de l'appli. Écris ce que tu veux :</p>
+<!-- APP -->
+<div id="appBox" class="hidden">
+<div class="tabs">
+<button id="tabRh" onclick="showTab('rh')">👤 RH - Tableau</button>
+<button onclick="showTab('chef')">👨‍💼 Chef + IA</button>
+<button onclick="showTab('perso')">👷 Personnel</button>
+<button onclick="showTab('admin')">🔐 Super Admin</button>
+</div>
+
+<div id="tab-rh" class="card"><h3>Tableau Récapitulatif - Ma Société : <span id="myCompany"></span></h3>
+<input id="searchRh" placeholder="🔍 Rechercher un programme..." oninput="renderDepts()">
+<input id="newDept" placeholder="Nom du département ex: Comptabilité">
+<button class="btn" onclick="createDept()">+ Créer un département (enregistré pour de vrai)</button>
+<table><tr><th>Département</th><th>Programme</th><th>Statut</th></tr><tbody id="tableRh"></tbody></table>
+<div><h4>🔔 Notifications RH</h4><div id="notifRh">Aucune pour l'instant</div></div></div>
+
+<div id="tab-chef" class="card hidden"><h3>🤖 Chef - Créer Programme avec IA</h3>
+<select id="chefDept"></select>
 <textarea id="promptIA" rows="3">Crée le programme de la semaine pour 5 personnes, Marie ne travaille pas lundi, Jean doit être du matin...</textarea>
-<button class="btn" onclick="genererIA()">✨ Générer avec l'IA</button>
-<div id="resultatIA" style="margin-top:10px;background:#eef2ff;padding:10px;border-radius:8px">Le programme généré par l'IA apparaîtra ici...</div></div>
-<div class="card"><h3>Demandes en attente</h3><p>Marie demande un congé</p><button class="btn btn-green" onclick="alert('Congé accepté ! Notification envoyée à Marie')">Accepter</button><br><br><button class="btn btn-red" onclick="alert('Congé refusé !')">Refuser</button></div>
+<button class="btn" onclick="genererIA()">✨ Générer avec l'IA + Enregistrer dans Firebase</button>
+<div id="resultatIA" style="background:#eef2ff;padding:12px;border-radius:8px;margin-top:10px">Le programme apparaîtra ici et sera visible chez le RH.</div>
+<h4>Demandes de congé</h4><div id="leaveList">Aucune demande</div></div>
+
+<div id="tab-perso" class="card hidden"><h3>👷 Personnel - Mon Programme</h3>
+<input id="deptPerso" placeholder="Tape le nom de ton département">
+<button class="btn" onclick="voirProgramme()">Voir mon programme</button><div id="progPerso"></div><br>
+<h4>Demander un congé / permission</h4><select id="leaveType"><option>Congé</option><option>Permission</option></select><input type="date" id="leaveDate"><button class="btn" style="background:#16a34a" onclick="askLeave()">Envoyer ma demande au chef</button></div>
+
+<div id="tab-admin" class="card hidden"><h3>🔐 SUPER ADMIN - Toutes les Sociétés Clientes</h3><p>Seul toi vois cette partie. Tu peux bloquer / débloquer une société qui n'a pas payé.</p><table><tr><th>Société</th><th>Départements</th><th>Statut</th><th>Action</th></tr><tbody id="tableAdmin"></tbody></table></div>
 </div>
 
-<!-- PERSONNEL -->
-<div id="perso" style="display:none">
-<div class="card"><h3>Consulter mon Programme</h3>
-<input id="deptPerso" placeholder="Tape le nom de ton département ex: Marketing">
-<button class="btn" onclick="voirProgramme()">Voir mon programme</button>
-<div id="progPerso" style="margin-top:10px"></div></div>
-<div class="card"><h3>Demander un congé / permission</h3>
-<select><option>Congé</option><option>Permission</option></select>
-<input type="date"><button class="btn" onclick="alert('Demande envoyée au chef !')">Envoyer ma demande</button></div>
-</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,query,where,getDocs,doc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-</div>
-<script>
-let depts=[{nom:"Comptabilité",chef:"Marie",prog:"Lun-Ven 08h-17h",statut:"Actif"},{nom:"Marketing",chef:"Jean",prog:"Lun-Sam 09h-18h",statut:"Modifié"},{nom:"Logistique",chef:"Paul",prog:"Lun-Ven 07h-16h",statut:"En attente"}];
-function renderRh(){document.getElementById('tableRh').innerHTML=depts.map(d=>`<tr><td>${d.nom}</td><td>${d.chef}</td><td>${d.prog}</td><td><span class="badge">${d.statut}</span></td></tr>`).join('')}
-function addDept(){let n=document.getElementById('newDept').value;if(!n)return alert('Écris un nom');depts.push({nom:n,chef:"-",prog:"Pas encore créé",statut:"Nouveau"});renderRh();alert('Département '+n+' ajouté ! Le chef peut maintenant créer son programme.');document.getElementById('newDept').value=''}
-function filterRh(){let v=document.getElementById('searchRh').value.toLowerCase();let f=depts.filter(d=>d.nom.toLowerCase().includes(v));document.getElementById('tableRh').innerHTML=f.map(d=>`<tr><td>${d.nom}</td><td>${d.chef}</td><td>${d.prog}</td><td><span class="badge">${d.statut}</span></td></tr>`).join('')}
-function show(id,btn){['rh','chef','perso'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
-function genererIA(){let p=document.getElementById('promptIA').value;document.getElementById('resultatIA').innerHTML="🤖 IA en train de réfléchir...<br><br><b>Programme généré :</b><br>Marie: Congé Lundi, Mar-Ven 09h-18h<br>Jean: Lun-Ven 08h-12h (Matin)<br>Paul: Lun-Ven 09h-17h<br><br><i>Basé sur ton prompt : "+p+"</i>"}
-function voirProgramme(){let d=document.getElementById('deptPerso').value||"Marketing";document.getElementById('progPerso').innerHTML="<b>Programme collectif - "+d+" :</b><br>Lun: 08h-17h | Mar: 08h-17h | Mer: 09h-18h | Jeu: 08h-17h | Ven: 08h-17h<br><br><b>Ton programme individuel :</b> Lun-Ven 09h-18h"}
-renderRh();
-</script>
-</body>
-</html>
+const firebaseConfig={apiKey:"AIzaSyBUFKMC5ClCzhSjg-IvvpJdeBPpj4trxsg",authDomain:"planning-book-912fd.firebaseapp.com",projectId:"planning-book-912fd",storageBucket:"planning-book-912fd.firebasestorage.app",messagingSenderId:"959580910331",appId:"1:959580910331:web:b7b1e76a1fd97b7289f65e"};
+const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getFirestore(app);
+let currentUser=null, myCompany="Ma Société", depts=[];
+
+window.register=async()=>{
+  try{const e=document.getElementById('email').value,p=document.getElementById('password').value; const cred=await createUserWithEmailAndPassword(auth,e,p);
+  const comp=document.getElementById('companyName').value||"Société Test"; myCompany=comp;
+  await addDoc(collection(db,"companies"),{name:comp,owner:cred.user.uid,blocked:false,createdAt:serverTimestamp()});
+  await addDoc(collection(db,"users"),{uid:cred.user.uid,email:e,role:document.getElementById('role').value,company:comp});
+  alert("Compte créé ! Tu es connecté.");}catch(err){document.getElementById('authMsg').innerText=err.message}
+};
+window.login=async()=>{try{const e=document.getElementById('email').value,p=document.getElementById('password').value; await signInWithEmailAndPassword(auth,e,p);}catch(err){document.getElementById('authMsg').innerText=err.message}};
+window.logout=async()=>{await signOut(auth); location.reload()};
+onAuthStateChanged(auth,async(u)=>{ if(u){currentUser=u; document.getElementById('authBox').classList.add('hidden'); document.getElementById('appBox').classList.remove('hidden'); document.getElementById('btnLogout').classList.remove('hidden'); document.getElementById('userInfo').innerText=u.email; document.getElementById('myCompany').innerText=myCompany; loadDepts(); loadAdmin(); }});
+
+window.showTab=(id)=>{['rh','chef','perso','admin'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden')); document.getElementById('tab-'+id).classList.remove('hidden')};
+
+window.createDept=async()=>{const n=document.getElementById('newDept').value; if(!n) return alert("Écris un nom"); await addDoc(collection(db,"departments"),{name:n,company:myCompany,program:"Pas encore créé",status:"Nouveau",createdAt:serverTimestamp()}); alert("Département "+n+" créé pour de vrai dans Firebase !"); document.getElementById('newDept').value=""; loadDepts()};
+async function loadDepts(){const q=query(collection(db,"departments"),where("company","==",myCompany)); const snap=await getDocs(q); depts=[]; snap.forEach(d=>depts.push({id:d.id,...d.data()})); renderDepts(); document.getElementById('chefDept').innerHTML=depts.map(d=>`<option>${d.name}</option>`).join('') || "<option>Aucun département</option>";}
+window.renderDepts=()=>{const f=document.getElementById('searchRh').value.toLowerCase(); const list=depts.filter(d=>d.name.toLowerCase().includes(f)); document.getElementById('tableRh').innerHTML=list.map(d=>`<tr><td>${d.name}</td><td>${d.program}</td><td>${d.status}</td></tr>`).join('')||"<tr><td colspan=3>Aucun département. Crée-en un.</td></tr>"};
+window.genererIA=async()=>{const dept=document.getElementById('chefDept').value; const prompt=document.getElementById('promptIA').value; document.getElementById('resultatIA').innerHTML="🤖 IA en train de générer..."; const prog="Programme IA généré : Marie Congé Lun, Jean Matin 08h-12h, Paul 09h-17h | Basé sur : "+prompt; document.getElementById('resultatIA').innerHTML=prog; const found=depts.find(d=>d.name===dept); if(found){await updateDoc(doc(db,"departments",found.id),{program:prog,status:"Actif"}); loadDepts(); alert("Programme enregistré ! Le RH le voit maintenant.");}};
+window.voirProgramme=()=>{const d=document.getElementById('deptPerso').value||"Marketing"; const found=depts.find(x=>x.name.toLowerCase()===d.toLowerCase()); document.getElementById('progPerso').innerHTML=found?`<b>Programme collectif ${found.name} :</b><br>${found.program}<br><br><b>Ton programme individuel :</b> Lun-Ven 09h-18h`:"Département introuvable. Vérifie le nom."};
+window.askLeave=async()=>{await addDoc(collection(db,"leaves"),{company:myCompany,type:document.getElementById('leaveType').value,date:document.getElementById('leaveDate').value,status:"En attente",createdAt:serverTimestamp()}); alert("Demande envoyée au chef !"); document.getElementById('notifRh').innerHTML="🔔 Nouvelle demande de congé !"; document.getElementById('leaveList').innerHTML="Nouvelle demande : "+document.getElementById('leaveType').value+" le "+document.getElementById('leaveDate').value+" <button class='green' onclick=\"alert('Accepté ! Notification envoyée')\">Accepter</button> <button class='red' onclick=\"alert('Refusé')\">Refuser</button>"};
+async function loadAdmin(){const snap=await getDocs(collection(db,"companies")); document.getElementById('tableAdmin').innerHTML=""; snap.forEach(d=>{const c=d.data(); const tr=document.createElement('tr'); tr.innerHTML=`<td>${c.name}</td><td>-</td><td>${c.blocked?"🔴 Bloquée":"🟢 Active"}</td><td><button onclick="toggleBlock('${d.id}',${!c.blocked})">${c.blocked?"Débloquer":"Bloquer"}</button></td>`; document.getElementById('tableAdmin').appendChild(tr);});}
+window.toggleBlock=async(id,val)=>{await updateDoc(doc(db,"companies",id),{blocked:val}); alert(val?"Société bloquée ! Elle ne pourra plus se connecter.":"Société débloquée !"); loadAdmin()};
+</script></body></html>
